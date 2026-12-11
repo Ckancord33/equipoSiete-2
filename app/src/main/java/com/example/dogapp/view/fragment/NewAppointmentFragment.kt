@@ -1,5 +1,6 @@
 package com.example.dogapp.view.fragment
 
+import dagger.hilt.android.AndroidEntryPoint
 import android.content.res.ColorStateList
 import android.graphics.Typeface
 import android.os.Bundle
@@ -20,6 +21,7 @@ import com.example.dogapp.model.Appointment
 import com.example.dogapp.utils.Constants
 import com.example.dogapp.viewmodel.AppointmentViewModel
 
+@AndroidEntryPoint
 class NewAppointmentFragment : Fragment() {
 
     private lateinit var binding: FragmentNewAppointmentBinding

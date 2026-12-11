@@ -35,7 +35,7 @@ El proyecto se adapta lo necesario para cumplir la nueva rúbrica, usando **Fire
 |---|---|---|
 | Acceso | Huella dactilar (`BiometricPrompt`) | Login y Registro con **Email + Password** (Firebase Authentication) |
 | Persistencia de citas | Room (SQLite) local | **Cloud Firestore** |
-| Inyección de dependencias | Manual (Repository crea Dao/ApiService) | **Dagger Hilt** |
+| Inyección de dependencias | Manual (Repository crea Dao/ApiService) | **Dagger Hilt** (ya aplicado en ViewModels, Repositories y `di/Module.kt`) |
 | Pantalla inicial | Login | **Splash** de 5 segundos (`HU 0.1`) y luego Login y Registro |
 | Pruebas | — | **JUnit + Mockito** (mínimo 50 % de los métodos de cada ViewModel) |
 | Código obsoleto | — | Se elimina todo lo que quede sin uso (Room, biometría, etc.) |
@@ -166,18 +166,27 @@ Fuente: [`docs/HU_miniproyectoDogApp_Pro2.pdf`](docs/HU_miniproyectoDogApp_Pro2.
 
 | Librería / Plugin | Versión | Uso |
 |---|---|---|
-| `com.google.firebase:firebase-bom` | `35.3.0` | Fija las versiones de las librerías de Firebase |
+| `com.google.firebase:firebase-bom` | `34.19.0` | Fija las versiones de las librerías de Firebase. Las versiones 35.x traen `firebase-auth` 25 (Kotlin 2.4), incompatible con el compilador Kotlin 2.2 de AGP 9.3.0 |
 | `com.google.firebase:firebase-auth` | (BoM) | Login y Registro con Email y Password (`HU 1.0`) |
 | `com.google.firebase:firebase-firestore` | (BoM) | Persistencia de las citas (`HU 2.0` a `HU 5.0`) |
 | `com.google.gms.google-services` (plugin) | `4.6.0` | Lee `app/google-services.json` |
 
 El archivo `app/google-services.json` ya está agregado al proyecto. Las librerías se declaran en `gradle/libs.versions.toml`; aún falta escribir el código que las usa.
 
+### Dagger Hilt (ya incorporado en el build)
+
+| Librería / Plugin | Versión | Uso |
+|---|---|---|
+| `com.google.dagger:hilt-android` | `2.61` | Inyección de dependencias |
+| `com.google.dagger:hilt-android-compiler` (KSP) | `2.61` | Generación de código de Hilt |
+| `com.google.dagger.hilt.android` (plugin) | `2.61` | Plugin de Gradle de Hilt |
+
+Se aplica con `DogApp` (`@HiltAndroidApp`), `@AndroidEntryPoint` en `MainActivity` y los Fragments, `@HiltViewModel` en los ViewModels y el módulo `di/Module.kt`.
+
 ### Dependencias pendientes de incorporar en la Entrega 2
 
 | Librería | Uso |
 |---|---|
-| Dagger Hilt (+ compilador KSP) | Inyección de dependencias |
 | Mockito (+ `kotlinx-coroutines-test`, `core-testing`) | Pruebas unitarias de los ViewModels |
 
 > Las versiones se fijan en `gradle/libs.versions.toml` al incorporarlas y se actualizan aquí.
@@ -239,7 +248,9 @@ equipoSiete-2/
 │   └── src/main/
 │       ├── AndroidManifest.xml       # Manifiesto de la aplicación
 │       ├── java/com/example/dogapp/  # Código fuente Kotlin (arquitectura MVVM)
+│       │   ├── DogApp.kt             # Application con `@HiltAndroidApp`
 │       │   ├── data/                 # Room DAO y Database (se elimina al migrar a Firestore)
+│       │   ├── di/                   # Módulo de Hilt (`Module`: Retrofit, `ApiService`, Room temporal)
 │       │   ├── model/                # Modelos y entidades (`Appointment`, `BreedsResponse`, `DogImageResponse`)
 │       │   ├── repository/           # Repositorios de datos (`AppointmentRepository`, `LoginRepository`)
 │       │   ├── utils/                # Utilidades y constantes (`Constants`)
@@ -249,7 +260,7 @@ equipoSiete-2/
 │       │   │   ├── viewholder/       # ViewHolders de RecyclerView (`AppointmentViewHolder`)
 │       │   │   └── MainActivity.kt   # Activity principal (aloja el NavHostFragment)
 │       │   ├── viewmodel/            # ViewModels (MVVM, `AppointmentViewModel`, `LoginViewModel`)
-│       │   └── webservice/           # Cliente Retrofit (`ApiService`, `ApiUtils`, `RetrofitClient`)
+│       │   └── webservice/           # Interfaz Retrofit (`ApiService`)
 │       └── res/                      # Recursos (layouts, drawables, font, mipmaps, navigation, raw, values, xml)
 │           ├── font/                 # Fuentes tipográficas externas (`lilita_one_regular.ttf`)
 │           ├── layout/               # Layouts XML con Data Binding

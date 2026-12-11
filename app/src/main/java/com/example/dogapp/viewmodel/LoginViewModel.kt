@@ -1,14 +1,16 @@
 package com.example.dogapp.viewmodel
 
-import android.app.Application
-import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
+import androidx.lifecycle.ViewModel
 import com.example.dogapp.repository.LoginRepository
+import dagger.hilt.android.lifecycle.HiltViewModel
+import javax.inject.Inject
 
-class LoginViewModel(application: Application) : AndroidViewModel(application) {
-    val context = getApplication<Application>()
-    private val loginRepository = LoginRepository(context)
+@HiltViewModel
+class LoginViewModel @Inject constructor(
+    private val loginRepository: LoginRepository
+) : ViewModel() {
 
     private val _authSuccess = MutableLiveData(false)
     val authSuccess: LiveData<Boolean> get() = _authSuccess

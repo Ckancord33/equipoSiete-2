@@ -1,17 +1,16 @@
 package com.example.dogapp.repository
 
-import android.content.Context
-import com.example.dogapp.data.AppointmentDB
 import com.example.dogapp.data.AppointmentDao
 import com.example.dogapp.model.Appointment
 import com.example.dogapp.webservice.ApiService
-import com.example.dogapp.webservice.ApiUtils
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import javax.inject.Inject
 
-class AppointmentRepository(val context: Context) {
-    private var appointmentDao: AppointmentDao = AppointmentDB.getDatabase(context).appointmentDao()
-    private var apiService: ApiService = ApiUtils.getApiService()
+class AppointmentRepository @Inject constructor(
+    private val appointmentDao: AppointmentDao,
+    private val apiService: ApiService
+) {
 
     suspend fun saveAppointment(appointment: Appointment) {
         withContext(Dispatchers.IO) {

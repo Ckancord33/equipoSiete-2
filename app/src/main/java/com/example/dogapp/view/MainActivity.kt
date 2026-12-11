@@ -1,5 +1,6 @@
 package com.example.dogapp.view
 
+import dagger.hilt.android.AndroidEntryPoint
 import android.os.Bundle
 import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
@@ -9,6 +10,7 @@ import androidx.databinding.DataBindingUtil
 import com.example.dogapp.R
 import com.example.dogapp.databinding.ActivityMainBinding
 
+@AndroidEntryPoint
 class MainActivity : AppCompatActivity() {
     private lateinit var binding: ActivityMainBinding
 
