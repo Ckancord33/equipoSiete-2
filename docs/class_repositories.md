@@ -9,4 +9,7 @@ Clase 7 `https://github.com/waltermedinacode/clase6_univalle`
 Clase 8 `https://github.com/waltermedinacode/clase7_univalle`
 Clase 9 `https://github.com/waltermedinacode/clase8_univalle`
 Clase 10 `https://github.com/waltermedinacode/clase9_univalle`
+Clase 12 `https://github.com/waltermedinacode/clase11_univalle` (dagger hilt, test unit) 
+Clase 12 `https://github.com/waltermedinacode/clase11_univalle_firebase` (firebase)
+
 

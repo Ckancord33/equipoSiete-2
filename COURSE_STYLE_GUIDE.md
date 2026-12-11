@@ -2,9 +2,11 @@
 
 Reference for any AI writing code in `DogApp`. Goal: **use only what was taught in class** (Univalle – Mobile Apps, Ing. Walter Medina) and **write it the way the professor writes it**. When in doubt, copy the patterns from `clase8_univalle` / `clase9_univalle` (the inventory app), which is the closest example to this project.
 
-Sources: `docs/clase1.pdf` … `docs/clase10.pdf`, `docs/HU_miniproyectoDogApp_Pro1.pdf`, and the repositories in `docs/class_repositories.md`.
+Sources: `docs/clase1.pdf` … `docs/clase10.pdf`, `docs/clase12.pdf`, `docs/HU_miniproyectoDogApp_Pro1.pdf`, `docs/HU_miniproyectoDogApp_Pro2.pdf`, and the repositories in `docs/class_repositories.md` (including `clase11_univalle` for Hilt + unit tests and `clase11_univalle_firebase` for Firebase).
 
 > Project rules in `AGENTS.md` (Data Binding, `COLOR_PALETTE.md`, README sync) still apply and take priority over this guide.
+
+> **Entrega 2:** this repo is the second delivery (rubric in `docs/HU_miniproyectoDogApp_Pro2.pdf`). The rubric requires Firebase Authentication, Cloud Firestore, Dagger Hilt and JUnit + Mockito tests, so those are **allowed and required** even though the class repos do not cover them (see section 7). Where section 7 and the older sections below disagree, section 7 wins.
 
 ---
 
@@ -21,12 +23,19 @@ Sources: `docs/clase1.pdf` … `docs/clase10.pdf`, `docs/HU_miniproyectoDogApp_P
 | 8 | `RecyclerView` (Adapter + ViewHolder), runtime permissions, notifications, user preferences |
 | 9 | MVVM + Repository, `LiveData`, `ViewModel`, Room (SQLite), coroutines |
 | 10 | Debugging (Logcat, breakpoints), REST with Retrofit + Gson, images with Glide |
+| 12 | Dagger Hilt (dependency injection), unit tests with JUnit + Mockito, Firebase Authentication and Firestore (see section 7) |
 
-### Required by the DogApp HU but NOT seen in class
-- **Biometric login** (`androidx.biometric`) and **Lottie** animation (HU 1). Implement them in the simplest possible way, isolated in their own fragment, following the same Fragment/Data Binding style.
+### Required by the DogApp HU (Entrega 2) but NOT seen in class
+- **Firebase Authentication** (email + password) for HU 1.0.
+- **Cloud Firestore** for the appointments (HU 2.0 to HU 5.0).
+- **Dagger Hilt** for dependency injection.
+- Implement them in the simplest possible way, following the same Fragment / ViewModel / Repository / Data Binding style. See section 7.
 
-### Do NOT introduce (not seen in class)
-Jetpack Compose, Hilt/Dagger/Koin, Flow/StateFlow (use `LiveData`), RxJava, Safe Args, Paging, DataStore, WorkManager, Ktor/OkHttp interceptors, Coil/Picasso (use Glide), Moshi/kotlinx.serialization (use Gson), `ListAdapter`/`DiffUtil`, `findViewById`, plain View Binding without `<layout>`, sealed `UiState` / `Result` wrappers, use cases / clean-architecture layers beyond Repository.
+### Legacy from Entrega 1 (remove, do not extend)
+- **Room** (`data/` package, `AppointmentDao`, `AppointmentDB`, `Appointment` as `@Entity`), the Room KSP compiler, **biometric login** (`androidx.biometric`) and the **Lottie** fingerprint animation. Pro2 replaces them; delete whatever ends up unused.
+
+### Do NOT introduce (not seen in class and not required by Pro2)
+Jetpack Compose, Koin, Flow/StateFlow (use `LiveData`), RxJava, Safe Args, Paging, DataStore, WorkManager, Ktor/OkHttp interceptors, Coil/Picasso (use Glide), Moshi/kotlinx.serialization (use Gson), `ListAdapter`/`DiffUtil`, `findViewById`, plain View Binding without `<layout>`, sealed `UiState` / `Result` wrappers, use cases / clean-architecture layers beyond Repository.
 
 ---
 
@@ -36,7 +45,8 @@ Package layout used in class and already in this repo:
 
 ```
 com.example.dogapp
-├── data/            # Room: XxxDB (RoomDatabase) + XxxDao
+├── data/            # LEGACY (Entrega 1) Room: XxxDB + XxxDao -> removed when migrating to Firestore
+├── di/              # Entrega 2: Hilt modules (Firebase, Retrofit, Repositories)
 ├── model/           # data classes: Room @Entity and API responses (XxxResponse)
 ├── repository/      # XxxRepository: talks to Dao and ApiService
 ├── utils/           # Constants object (DB name, BASE_URL, endpoints)
@@ -49,7 +59,7 @@ com.example.dogapp
 └── webservice/      # ApiService, ApiUtils, RetrofitClient
 ```
 
-Flow: **Fragment → ViewModel → Repository → Dao / ApiService**. The Fragment never touches the Dao or Retrofit directly.
+Flow: **Fragment → ViewModel → Repository → Firestore / Firebase Auth / ApiService** (Entrega 1 used a Dao instead of Firestore). The Fragment never touches Firebase or Retrofit directly.
 
 ---
 
@@ -252,7 +262,7 @@ class AppointmentRepository(val context: Context) {
 }
 ```
 
-### 3.8 Room
+### 3.8 Room (LEGACY — Entrega 1 only; replaced by Firestore, see section 7)
 ```kotlin
 @Entity
 data class Appointment(
@@ -404,15 +414,136 @@ class DialogoPersonalizado {
 - Libraries seen in class: navigation-fragment-ktx / navigation-ui-ktx, cardview, recyclerview, kotlinx-coroutines-android, lifecycle-viewmodel-ktx, lifecycle-livedata-ktx, activity-ktx, fragment-ktx, room-runtime / room-ktx / room-compiler (KSP), retrofit + converter-gson, glide.
 - Testing seen in class: JUnit 4, Mockito (`mockito-core`, `mockito-inline`), `kotlinx-coroutines-test`, `core-testing` (`InstantTaskExecutorRule`), Jacoco.
 - In **this** repo, declare versions through `gradle/libs.versions.toml` (the class repos hardcode them; keep the catalog here).
+- Entrega 2 adds: Firebase (Authentication + Firestore, via the Firebase BoM and the `google-services` plugin), Dagger Hilt (+ its Gradle plugin and compiler) and Mockito for tests. Remove the Room, biometric and Lottie dependencies once nothing uses them.
 
 ---
 
 ## 6. Checklist before finishing a change
 
-- [ ] Only uses topics from section 1 (or the HU-required biometric/Lottie).
+- [ ] Only uses topics from section 1 (or the Entrega 2 additions in section 7).
+- [ ] No Firebase/Firestore/Retrofit instance created inside a Fragment or ViewModel: everything is injected with Hilt (none of the bad practices in 7.5).
+- [ ] No dead code left behind (unused classes, layouts, strings, dependencies, Room/biometric leftovers).
+- [ ] New or changed ViewModel methods have JUnit + Mockito tests (target: at least 50% of each ViewModel's methods).
 - [ ] Layout has `<layout>` root and is accessed through its generated binding class.
 - [ ] Fragment follows template 3.2 (`lateinit binding`, `lifecycleOwner`, `controladores()`, `observerViewModel()`).
 - [ ] Data flows Fragment → ViewModel (LiveData) → Repository → Dao / ApiService.
 - [ ] Navigation through `nav_graph.xml` actions; data via `Bundle` + `Serializable`.
 - [ ] Strings in `strings.xml`, colors from `colors.xml` / `COLOR_PALETTE.md`.
 - [ ] `README.md` updated if structure, dependencies, or HU status changed.
+
+---
+
+## 7. Entrega 2 additions (Hilt, Firebase, unit tests)
+
+Rubric: `docs/HU_miniproyectoDogApp_Pro2.pdf`. Sources: `docs/clase12.pdf` and the class repos `clase11_univalle` (Hilt + unit tests, inventory app) and `clase11_univalle_firebase` (Firebase Auth + Firestore), listed in `docs/class_repositories.md`.
+
+Keep the professor's structure (Fragment → ViewModel → Repository) and only change how dependencies are obtained and where data lives.
+
+> **The class repos contain deliberate bad practices** (the professor used them to show what NOT to do). Copy the structure and naming, never the bad practices listed in 7.5.
+
+### 7.1 Hilt (from `clase11_univalle`)
+```kotlin
+@HiltAndroidApp
+class AppExample : Application()          // registered in the manifest with android:name
+
+@AndroidEntryPoint
+class MainActivity : AppCompatActivity() { ... }
+
+@AndroidEntryPoint
+class HomeFragment : Fragment() {
+    private val appointmentViewModel: AppointmentViewModel by viewModels()   // same as before
+}
+
+@HiltViewModel
+class AppointmentViewModel @Inject constructor(
+    private val appointmentRepository: AppointmentRepository
+) : ViewModel() { ... }                    // ViewModel, no longer AndroidViewModel
+
+class AppointmentRepository @Inject constructor(
+    private val firestore: FirebaseFirestore,
+    private val apiService: ApiService
+) { ... }
+
+@Module
+@InstallIn(SingletonComponent::class)
+object Module {
+    @Singleton @Provides
+    fun provideRetrofit(): Retrofit = Retrofit.Builder()
+        .baseUrl(BASE_URL)
+        .addConverterFactory(GsonConverterFactory.create())
+        .build()
+
+    @Singleton @Provides
+    fun provideApiService(retrofit: Retrofit): ApiService = retrofit.create(ApiService::class.java)
+}
+```
+- Every Fragment and Activity that (directly or through a ViewModel) receives injected objects needs `@AndroidEntryPoint`.
+- The module lives in `di/` and provides everything that cannot use `@Inject constructor`: Retrofit, `ApiService`, and the Firebase instances (7.2). `ApiUtils` / `RetrofitClient` are replaced by the module and must be deleted.
+- The class repo builds with `kapt` for the Hilt compiler; this project already uses **KSP**, so prefer `ksp(...)` for `hilt-android-compiler` and check that it builds.
+
+### 7.2 Firebase (from `clase11_univalle_firebase`)
+- Gradle: `com.google.gms.google-services` plugin, `google-services.json` in `app/`, Firebase BoM (`platform("com.google.firebase:firebase-bom:...")`), `firebase-firestore` and `firebase-auth`.
+- Authentication: `createUserWithEmailAndPassword(...)` and `signInWithEmailAndPassword(...)` with `addOnCompleteListener`. Registration distinguishes `FirebaseAuthUserCollisionException` (user already exists) from other errors.
+- Firestore: `collection("...").document(id).set(...)`, `.get().addOnSuccessListener { ... }`, plus update and delete on the document.
+- The class repo reports results to the ViewModel with a callback (`userResponse: (UserResponse) -> Unit`) and the ViewModel puts them in `LiveData`. Using `suspend` + `.await()` instead needs `kotlinx-coroutines-play-services`, which was not taught: pick one approach and use it consistently.
+- Wire the instances through Hilt:
+
+```kotlin
+@Singleton @Provides fun provideFirebaseAuth(): FirebaseAuth = FirebaseAuth.getInstance()
+@Singleton @Provides fun provideFirestore(): FirebaseFirestore = FirebaseFirestore.getInstance()
+```
+
+### 7.3 Unit tests (from `InventoryViewModelTest`)
+- Libraries: JUnit 4, `mockito-core` + `mockito-inline`, `kotlinx-coroutines-test`, `androidx.arch.core:core-testing`.
+- Template:
+
+```kotlin
+class AppointmentViewModelTest {
+    @get:Rule
+    val rule = InstantTaskExecutorRule()           // needed for LiveData + ViewModel
+
+    lateinit var viewModel: AppointmentViewModel
+    @Mock lateinit var appointmentRepository: AppointmentRepository
+
+    @Before
+    fun setUp() {
+        MockitoAnnotations.openMocks(this)
+        viewModel = AppointmentViewModel(appointmentRepository)   // constructor injection makes this trivial
+    }
+
+    @Test
+    fun `test método getListAppointment`() = runBlocking {
+        // given
+        Dispatchers.setMain(UnconfinedTestDispatcher())
+        val list = mutableListOf(/* ... */)
+        `when`(appointmentRepository.getListAppointment()).thenReturn(list)
+        // when
+        viewModel.getListAppointment()
+        // then
+        assertEquals(list, viewModel.listAppointment.value)
+    }
+}
+```
+- Name tests with backticks (`` `test método xxx` ``), structure them with `// given`, `// when`, `// then`, and use `verify(repository).method(...)` for methods that only delegate.
+- Rubric: at least 50% of each ViewModel's methods must be tested.
+
+### 7.4 Rules that stay the same
+- Fragment template (3.2), `controladores()` / `observerViewModel()`, `progresState`, navigation with `Bundle` + `Serializable`, Glide for images, Retrofit + Gson for Dog CEO, Data Binding everywhere.
+- Delete whatever becomes unused (Criterio General of Pro2): Room (`data/`, DAO, DB, KSP room compiler), `ApiUtils`, `RetrofitClient`, biometric and Lottie leftovers.
+
+### 7.5 Bad practices shown in the class repos (do NOT copy)
+| Seen in class repo | Why it is wrong | Do this instead |
+|---|---|---|
+| `FirebaseAuth.getInstance()` called inside the ViewModel (`loginUser`) | The ViewModel is coupled to Firebase and cannot be unit tested with a mock | The ViewModel only calls the Repository; `FirebaseAuth` is injected into the Repository |
+| `FirebaseFirestore.getInstance()` created inside a Fragment (`HomeFragment`) and queries/writes made from the view | The view must not talk to the database (same rule as Room: never instantiate a DB in a view) | Fragment → ViewModel → Repository → injected `FirebaseFirestore` |
+| `LoginRepository()` created by hand in the ViewModel (`private val repository = LoginRepository()`) | Hard-wired dependency, no Hilt, not mockable | `@HiltViewModel` + `@Inject constructor(repository)` |
+| `FirebaseAuth.signOut()`, `SharedPreferences` and `Intent`s handled in the Fragment | Business and session logic lives in the UI | Keep it in the ViewModel/Repository; expose results through `LiveData` |
+| Passing result callbacks `(Boolean) -> Unit` from the Fragment into the ViewModel | UI logic leaks into the ViewModel and bypasses `LiveData` | Expose a `LiveData` and observe it in `observerViewModel()` |
+| Showing "Articulo guardado" right after `.set(...)` without waiting for the result | The user is told it worked even if the write failed | Report success/failure from the completion listener or result |
+| Rendering the list by concatenating strings into a `TextView` | Not a list, not reusable | `RecyclerView` + Adapter + ViewHolder (3.5) |
+| `withContext(Dispatchers.IO)` around Firebase calls that already use listeners | Does nothing useful, because the callbacks run on the main thread anyway | Do not wrap them |
+| Unused function left behind (`dataLogin`) | Dead code is penalized by the Pro2 Criterio General | Delete it |
+| `catch (e: Exception)` that swallows the error, `e.printStackTrace()` | The user and the developer never learn what failed | Log with `Log.d`/`Log.e` and give the user feedback (Toast) |
+| `Dispatchers.setMain(...)` in tests without `Dispatchers.resetMain()` | Leaks state between tests | Reset it in an `@After` method |
+| Typos and inconsistent names (`updateRepositoy`, `provideDaoReto`, `object Module`) | Hard to read and search | Use clear names (`updateAppointment`, `provideApiService`) |
+| `usesCleartextTraffic` and unused storage permissions in the manifest | Not needed here: Dog CEO uses HTTPS and the app does not touch storage | Declare only `INTERNET` (and `ACCESS_NETWORK_STATE` if used) |

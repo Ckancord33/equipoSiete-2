@@ -1,93 +1,127 @@
-# DogApp — Agenda de Citas para Mascotas
+# DogApp — Agenda de Citas para Mascotas (Entrega 2)
 
-Aplicación móvil nativa Android para la gestión de citas veterinarias, desarrollada para el **Miniproyecto 1 (Sprint 1)** de la asignatura *Desarrollo de Aplicaciones para Dispositivos Móviles* — Universidad del Valle (Escuela de Ingeniería de Sistemas y Computación, Sede Cali).
+Aplicación móvil nativa Android para la gestión de citas veterinarias, desarrollada para el **Miniproyecto 2 (Sprint 1, Versión 2.0)** de la asignatura *Desarrollo de Aplicaciones para Dispositivos Móviles* — Universidad del Valle (Escuela de Ingeniería de Sistemas y Computación, Sede Cali).
 
 [![License](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
-[![Status](https://img.shields.io/badge/status-En%20Desarrollo-orange.svg)]()
+[![Status](https://img.shields.io/badge/status-En%20Migraci%C3%B3n-orange.svg)]()
 [![Platform](https://img.shields.io/badge/platform-Android%20(minSdk%2024%20%7C%20targetSdk%2037)-green.svg)]()
-[![Sprint](https://img.shields.io/badge/sprint-Sprint%201-purple.svg)]()
+[![Entrega](https://img.shields.io/badge/entrega-2%20(Miniproyecto%202)-purple.svg)]()
+
+---
+
+## Contexto de esta entrega
+
+Este repositorio es la **Entrega 2** de DogApp. Parte del proyecto original de la **Entrega 1** ([github.com/Ckancord33/equipoSiete](https://github.com/Ckancord33/equipoSiete)), pero **por solicitud del profesor** se creó desde cero:
+
+- **Repositorio nuevo** (historial de commits desde 0).
+- **Jira nuevo:** proyecto `KAN` ([Tablero Jira — DogApp 2](https://dog-app-2.atlassian.net/jira/software/projects/KAN/list)).
+- **Rúbrica nueva:** la definida en [`docs/HU_miniproyectoDogApp_Pro2.pdf`](docs/HU_miniproyectoDogApp_Pro2.pdf) (*DogApp Evoluciona*), que reemplaza a [`docs/HU_miniproyectoDogApp_Pro1.pdf`](docs/HU_miniproyectoDogApp_Pro1.pdf).
+
+El proyecto se adapta lo necesario para cumplir la nueva rúbrica, usando **Firebase** (Authentication + Firestore) y **Dagger Hilt**, sin dejar código viejo sin uso (Criterio General del PDF).
+
+> **Estado actual:** la migración está en curso. Las secciones marcadas como *actual* describen lo heredado de la Entrega 1 que aún está en el código; las marcadas como *objetivo* describen lo que exige la Entrega 2.
 
 ---
 
 ## Descripción
 
-**DogApp** permite al administrador de una veterinaria autenticarse mediante biometría dactilar y gestionar el ciclo completo de citas de pacientes caninos (listar, crear, consultar detalle, editar y eliminar), persistiendo la información localmente con **Room (SQLite)** y enriqueciendo los datos e imágenes de razas mediante el consumo de la API REST pública **Dog CEO**.
+**DogApp** permite al administrador de una veterinaria registrarse e iniciar sesión (Firebase Authentication) y gestionar el ciclo completo de citas de pacientes caninos (listar, crear, consultar detalle, editar y eliminar), persistiendo la información en **Cloud Firestore** y enriqueciendo los datos e imágenes de razas mediante el consumo de la API REST pública **Dog CEO**.
+
+---
+
+## Cambios respecto a la Entrega 1
+
+| Aspecto | Entrega 1 | Entrega 2 (objetivo) |
+|---|---|---|
+| Acceso | Huella dactilar (`BiometricPrompt`) | Login y Registro con **Email + Password** (Firebase Authentication) |
+| Persistencia de citas | Room (SQLite) local | **Cloud Firestore** |
+| Inyección de dependencias | Manual (Repository crea Dao/ApiService) | **Dagger Hilt** |
+| Pantalla inicial | Login | **Splash** de 5 segundos (`HU 0.1`) y luego Login y Registro |
+| Pruebas | — | **JUnit + Mockito** (mínimo 50 % de los métodos de cada ViewModel) |
+| Código obsoleto | — | Se elimina todo lo que quede sin uso (Room, biometría, etc.) |
 
 ---
 
 ## Arquitectura y Flujo
 
-La aplicación sigue una arquitectura **MVVM con patrón Repository**, interfaz basada en **Single-Activity + Fragments + Jetpack Navigation** y persistencia local reactiva.
+La aplicación sigue una arquitectura **MVVM con patrón Repository**, interfaz **Single-Activity + Fragments + Jetpack Navigation** y dependencias provistas por **Dagger Hilt**.
 
 ```text
 [ UI: Activity + Fragments (Navigation) ]
                   ↓
-         [ ViewModels (MVVM) ]
+         [ ViewModels (MVVM) ]   ← dependencias inyectadas con Hilt
                   ↓
             [ Repository ]
-           ↙              ↘
-[ Room / SQLite ]    [ Retrofit (Dog CEO API) ]
-(Citas locales)      (Lista de razas e imágenes)
+        ↙         ↓         ↘
+[ Firebase Auth ] [ Firestore ] [ Retrofit (Dog CEO API) ]
+(Login/Registro)  (Citas)       (Lista de razas e imágenes)
 ```
 
-### Decisiones técnicas clave (según requerimientos)
+### Decisiones técnicas clave (según la rúbrica de la Entrega 2)
 
 | Capa / Aspecto | Tecnología / Patrón | Uso en DogApp |
 |---|---|---|
 | Arquitectura | MVVM + Repository | Separación de UI, estado y fuentes de datos |
-| Navegación | `Fragment` + Jetpack Navigation | Flujo entre Login, Home, Nueva Cita, Detalle y Editar |
-| Persistencia local | SQLite con Room | CRUD de citas y generación automática del turno (`ID`) |
+| Inyección de dependencias | Dagger Hilt | Provee Repositories, Firebase y Retrofit a los ViewModels |
+| Navegación | `Fragment` + Jetpack Navigation | Flujo entre Splash, Login y Registro, Home, Nueva Cita, Detalle y Editar |
+| Autenticación | Firebase Authentication (Email/Password) | Login y Registro en `HU 1.0` |
+| Persistencia | Cloud Firestore | CRUD de citas (`HU 2.0` a `HU 5.0`) |
 | Red / API REST | Retrofit (`dog.ceo`) | Autocompletado de razas e imagen aleatoria por raza |
-| Autenticación | Biometría Android (`BiometricPrompt`) | Acceso con huella digital en `HU 1.0` |
-| Animaciones / UI | Lottie (`JSON`) + Material Components | Huella animada, loaders, tarjetas e inputs con foco |
+| Pruebas unitarias | JUnit + Mockito | Mínimo 50 % de los métodos de cada ViewModel |
+| Animaciones / UI | Material Components | Splash animado, tarjetas e inputs con foco |
 
 ---
 
-## Historias de Usuario (Sprint 1)
+## Historias de Usuario (Entrega 2)
 
-Resumen rápido del alcance funcional definido para el proyecto:
+Fuente: [`docs/HU_miniproyectoDogApp_Pro2.pdf`](docs/HU_miniproyectoDogApp_Pro2.pdf). No todas las historias cambiaron respecto a la Entrega 1.
 
 | ID | Historia de Usuario | Actor | Resumen de criterios clave |
 |---|---|---|---|
-| **HU 1.0** | **Ventana Login** | Aplicación | Fondo gris oscuro sin toolbar, cabeza de perro transparente arriba a la derecha, título `DogApp` (fuente externa), animación Lottie de huella, diálogo biométrico (`Autenticación con Biometría`) que redirige a `HU 2.0`, e ícono personalizado `dogApp`. |
-| **HU 2.0** | **Home Administrador de Citas** | Administrador | Fondo blanco con header gris oscuro curvado, lista desde Room con tarjetas (imagen circular de la raza, nombre, síntoma y `#ID` de turno), FAB rosado (`#F05861`) hacia `HU 3.0`, clic en ítem hacia `HU 4.0`. Botón atrás sale al escritorio. |
-| **HU 3.0** | **Ventana Nueva Cita** | Administrador | Toolbar curvada con retroceso a `HU 2.0`. Campos validados: Mascota (`15` chars), Raza (`AutoCompleteTextView` desde 2 letras vía `breeds/list/all`), Propietario (`30` chars), Teléfono (`10` dígitos) y spinner de Síntomas quemados. Guarda en Room + imagen aleatoria (`breeds/image/random`). |
-| **HU 4.0** | **Ventana Detalle de la Cita** | Administrador | Toolbar con nombre de mascota y retorno a `HU 2.0`. Tarjeta superior con imagen superpuesta sobre tarjeta inferior con turno, raza, síntoma, propietario y teléfono. Botones flotantes: eliminar (rosado, izquierda) y editar (azul oscuro, derecha → `HU 5.0`). |
-| **HU 5.0** | **Ventana Editar Cita** | Administrador | Precarga datos desde `HU 4.0`. Mismas validaciones y autocompletado de raza con Retrofit que `HU 3.0`. Actualiza registro e imagen en Room y retorna a `HU 2.0`. |
+| **HU 0.1** | **Ventana Splash** *(nueva)* | Aplicación | Fondo azul oscuro sin toolbar, ícono animado centrado y texto blanco `DogApp` debajo. Se muestra 5 segundos y luego va a `HU 1.0`. Desde Login y Registro, el botón atrás sale al escritorio (no regresa al splash). |
+| **HU 1.0** | **Ventana Login y Registro** *(modificada)* | Aplicación | Fondo gris oscuro sin toolbar, cabeza de perro arriba a la derecha, título `DogApp` (fuente externa), campo `Email` (máx. `40` chars) y `Password` (solo números, máx. `6`), botón `Login` y botón `Regístrate`, ambos inactivos hasta llenar los dos campos. Valida con **Firebase Authentication**: login exitoso → `HU 2.0`; fallido → Toast `Login incorrecto`; registro duplicado → Toast `Error en el registro`; registro exitoso → `HU 2.0`. Ícono personalizado `dogApp`. |
+| **HU 2.0** | **Home Administrador de Citas** *(modificada)* | Administrador | Fondo blanco con header gris oscuro curvado, lista de tarjetas (imagen circular de la raza, nombre, síntoma y turno), FAB rosado (`#F05861`) hacia `HU 3.0`, clic en ítem hacia `HU 4.0`. Botón atrás sale al escritorio. **La lista se obtiene de Firestore.** |
+| **HU 3.0** | **Ventana Nueva Cita** *(modificada)* | Administrador | Toolbar curvada con retroceso a `HU 2.0`. Campos validados: Mascota (`15` chars), Raza (`AutoCompleteTextView` desde 2 letras vía `breeds/list/all`), Propietario (`30` chars), Teléfono (`10` dígitos) y spinner de Síntomas quemados. Sin síntoma: Toast `Selecciona un síntoma`. **Guarda en Firestore** + imagen aleatoria por raza (`breeds/image/random`) y navega a `HU 2.0`. |
+| **HU 4.0** | **Ventana Detalle de la Cita** *(modificada)* | Administrador | Toolbar con nombre de mascota y retorno a `HU 2.0`. Tarjeta superior con imagen superpuesta sobre tarjeta inferior con turno, raza, síntoma, propietario y teléfono. Botón eliminar (rosado, izquierda): **elimina de Firestore de inmediato** (sin diálogo de confirmación obligatorio) y vuelve a `HU 2.0`. Botón editar (azul oscuro, derecha → `HU 5.0`). **Los datos vienen de Firestore.** |
+| **HU 5.0** | **Ventana Editar Cita** *(modificada)* | Administrador | Precarga datos desde `HU 4.0`. Mismas validaciones y autocompletado de raza que `HU 3.0`. **Modifica la cita en Firestore**, actualiza la imagen según la nueva raza y vuelve a `HU 2.0`. |
+
+**Criterio General:** al modificarse varias funcionalidades, el código que quede sin funcionamiento **debe eliminarse** del proyecto por buenas prácticas.
 
 ### Endpoints externos (Dog CEO API)
 
 - **Listado de razas:** `GET https://dog.ceo/api/breeds/list/all`
 - **Imagen por raza / aleatoria:** `GET https://dog.ceo/api/breeds/image/random` (y endpoint por raza seleccionada)
 
-### Modelo de datos (Room / SQLite)
+### Modelo de datos
 
-Base de datos local `app_data.db` con una única tabla `Appointment`, que almacena cada cita creada en `HU 3.0` y editada en `HU 5.0`.
+**Objetivo (Firestore):** las citas viven en Cloud Firestore con los mismos campos de la Entrega 1. La forma exacta de la colección y la generación del turno (`#ID`) se definen durante la migración.
 
-```mermaid
-erDiagram
-    APPOINTMENT {
-        INTEGER id PK "Turno de atención (autoGenerate)"
-        TEXT petName "Nombre de la mascota (máx. 15)"
-        TEXT breed "Raza (Dog CEO breeds/list/all)"
-        TEXT ownerName "Nombre del propietario (máx. 30)"
-        TEXT phone "Teléfono (solo números, máx. 10)"
-        TEXT symptom "Síntoma seleccionado de la lista"
-        TEXT imageUrl "Imagen de la raza (Dog CEO image/random)"
-    }
-```
-
-| Columna | Tipo | Restricción | Origen (HU) |
+| Campo | Tipo | Restricción | Origen (HU) |
 |---|---|---|---|
-| `id` | `INTEGER` | `PRIMARY KEY`, autoincremental | Turno mostrado como `#ID` en `HU 2.0` |
-| `petName` | `TEXT` | `NOT NULL`, máx. 15 caracteres | `HU 3.0` criterio 2 |
-| `breed` | `TEXT` | `NOT NULL` | `HU 3.0` criterio 3 |
-| `ownerName` | `TEXT` | `NOT NULL`, máx. 30 caracteres | `HU 3.0` criterio 4 |
-| `phone` | `TEXT` | `NOT NULL`, solo dígitos, máx. 10 | `HU 3.0` criterio 5 |
-| `symptom` | `TEXT` | `NOT NULL`, valor de la lista de síntomas | `HU 3.0` criterio 6 |
-| `imageUrl` | `TEXT` | `NOT NULL` | Imagen de la raza para los ítems de `HU 2.0` y `HU 4.0` |
+| `petName` | `String` | Obligatorio, máx. 15 caracteres | `HU 3.0` criterio 2 |
+| `breed` | `String` | Obligatorio | `HU 3.0` criterio 3 |
+| `ownerName` | `String` | Obligatorio, máx. 30 caracteres | `HU 3.0` criterio 4 |
+| `phone` | `String` | Obligatorio, solo dígitos, máx. 10 | `HU 3.0` criterio 5 |
+| `symptom` | `String` | Obligatorio, valor de la lista de síntomas | `HU 3.0` criterio 6 |
+| `imageUrl` | `String` | Obligatorio | Imagen de la raza para `HU 2.0` y `HU 4.0` |
 
-> Los límites de longitud y el formato numérico se validan en la UI; Room solo persiste los valores. `phone` se guarda como `TEXT` para conservar ceros iniciales.
+> Los límites de longitud y el formato numérico se validan en la UI. `phone` se guarda como texto para conservar ceros iniciales.
+
+**Actual (heredado de la Entrega 1):** base local Room `app_data.db` con la tabla `Appointment`. Se elimina al completar la migración a Firestore.
+
+---
+
+## Rúbrica de evaluación (Miniproyecto 2)
+
+| RA | % | Ítems a calificar |
+|---|---|---|
+| **RA-1** Aplicaciones nativas aprovechando la plataforma | 60 | Arquitectura MVVM (con Repository) · Dagger Hilt · Funcionamiento según las HU · Firestore · Firebase Authentication · Pruebas unitarias con JUnit y Mockito (mínimo 50 % de los métodos de cada ViewModel) |
+| **RA-2** Diseño de Experiencia e Interacción | 20 | Interfaz como se indica en las HU |
+| **RA-3** Gestión de proyectos y control de versiones | 20 | Tareas (criterios) de las HU en Jira (`Por hacer`, `En curso`, `Hecho`) · GitHub con evidencia de trabajo en equipo durante el sprint |
+
+- **Calificación individual:** de 0 a 1 según participación; nota definitiva = nota del equipo × nota individual.
+- **Sprint 1 (Miniproyecto 2):** inicia el **1 de diciembre de 2026, 6:00 pm** y termina el **15 de diciembre de 2026, 6:00 pm**.
+- **Entrega:** un solo integrante sube el PDF al campus (nombres, enlace al repositorio y al Jira). Sin commits después de la fecha y hora de entrega (penalización de 0.2). Sustentación con todos los integrantes y cámara encendida.
 
 ---
 
@@ -106,30 +140,38 @@ erDiagram
 | Data Binding | Habilitado (`dataBinding = true`) | `app/build.gradle.kts` |
 | KSP (Kotlin Symbol Processing) | `2.3.14` | `gradle/libs.versions.toml` (compilador de Room) |
 
-### Dependencias configuradas actualmente (`libs.versions.toml`)
+### Dependencias configuradas actualmente (`libs.versions.toml`, heredadas de la Entrega 1)
 
-| Librería | Versión | Uso |
+| Librería | Versión | Uso / Estado en la Entrega 2 |
 |---|---|---|
-| `androidx.core:core-ktx` | `1.19.1` | Extensiones Kotlin para Android |
-| `androidx.appcompat:appcompat` | `1.8.0` | Compatibilidad de componentes UI |
-| `com.google.android.material:material` | `1.14.0` | Material Design (`TextInputLayout`, `FAB`, `CardView`) |
-| `androidx.activity:activity-ktx` | `1.13.0` | Soporte Edge-to-Edge y Activities en Kotlin |
-| `androidx.constraintlayout:constraintlayout` | `2.2.2` | Layouts responsivos |
-| `androidx.room:room-runtime` / `room-ktx` | `2.8.5` | Base de datos local SQLite (`Appointment`, `AppointmentDao`, `AppointmentDB`) |
-| `androidx.room:room-compiler` (KSP) | `2.8.5` | Generación de código de Room |
-| `org.jetbrains.kotlinx:kotlinx-coroutines-android` | `1.11.0` | Corrutinas (`withContext(Dispatchers.IO)` en el Repository) |
-| `androidx.navigation:navigation-fragment-ktx` / `navigation-ui-ktx` | `2.10.2` | Navigation Component (`nav_graph.xml`, `NavHostFragment` en `MainActivity`) |
-| `androidx.lifecycle:lifecycle-viewmodel-ktx` / `lifecycle-livedata-ktx` | `2.11.1` | ViewModels (`AndroidViewModel`, `viewModelScope`, `LiveData`) |
-| `androidx.fragment:fragment-ktx` | `1.9.1` | Extensiones para Fragments (`by viewModels()`) |
-| `com.github.bumptech.glide:glide` | `5.0.9` | Carga de la imagen circular de la mascota en los ítems de `HU 2.0` (5.0.10 requiere kotlin-stdlib 2.4, incompatible con el compilador Kotlin 2.2 que trae AGP) |
-| `com.squareup.retrofit2:retrofit` / `converter-gson` | `2.9.0` | Consumo de la API REST Dog CEO (`breeds/list/all` e imagen aleatoria por raza en `HU 3.0`) |
-| `com.airbnb.android:lottie` | `6.7.1` | Animación Lottie de huella en `HU 1.0` |
-| `androidx.biometric:biometric` | `1.1.0` | Autenticación con biometría dactilar (`BiometricPrompt`) en `HU 1.0` |
-| `junit:junit` | `4.13.2` | Pruebas unitarias locales |
-| `androidx.test.ext:junit` | `1.3.0` | Extensiones JUnit para instrumentación |
-| `androidx.test.espresso:espresso-core` | `3.7.0` | Pruebas de UI |
+| `androidx.core:core-ktx` | `1.19.1` | Extensiones Kotlin para Android — se mantiene |
+| `androidx.appcompat:appcompat` | `1.8.0` | Compatibilidad de componentes UI — se mantiene |
+| `com.google.android.material:material` | `1.14.0` | Material Design — se mantiene |
+| `androidx.activity:activity-ktx` | `1.13.0` | Edge-to-Edge y Activities en Kotlin — se mantiene |
+| `androidx.constraintlayout:constraintlayout` | `2.2.2` | Layouts responsivos — se mantiene |
+| `androidx.room:room-runtime` / `room-ktx` / `room-compiler` (KSP) | `2.8.5` | Base de datos local — **se elimina** (reemplazada por Firestore) |
+| `org.jetbrains.kotlinx:kotlinx-coroutines-android` | `1.11.0` | Corrutinas en el Repository — se mantiene |
+| `androidx.navigation:navigation-fragment-ktx` / `navigation-ui-ktx` | `2.10.2` | Navigation Component (`nav_graph.xml`) — se mantiene |
+| `androidx.lifecycle:lifecycle-viewmodel-ktx` / `lifecycle-livedata-ktx` | `2.11.1` | ViewModels y `LiveData` — se mantiene |
+| `androidx.fragment:fragment-ktx` | `1.9.1` | Extensiones para Fragments (`by viewModels()`) — se mantiene |
+| `com.github.bumptech.glide:glide` | `5.0.9` | Carga de la imagen circular de la mascota (5.0.10 requiere kotlin-stdlib 2.4, incompatible con el compilador Kotlin 2.2 que trae AGP) — se mantiene |
+| `com.squareup.retrofit2:retrofit` / `converter-gson` | `2.9.0` | Consumo de la API Dog CEO — se mantiene |
+| `com.airbnb.android:lottie` | `6.7.1` | Animación Lottie de huella (`HU 1.0` de la Entrega 1) — se elimina si queda sin uso |
+| `androidx.biometric:biometric` | `1.1.0` | Login biométrico (Entrega 1) — **se elimina** (reemplazado por Firebase Authentication) |
+| `junit:junit` | `4.13.2` | Pruebas unitarias locales — se mantiene |
+| `androidx.test.ext:junit` | `1.3.0` | Extensiones JUnit para instrumentación — se mantiene |
+| `androidx.test.espresso:espresso-core` | `3.7.0` | Pruebas de UI — se mantiene |
 
-> **Sprint 1 completado:** Integradas exitosamente todas las Historias de Usuario (HU 1.0 a HU 5.0).
+### Dependencias a incorporar en la Entrega 2
+
+| Librería | Uso |
+|---|---|
+| Firebase Authentication | Login y Registro con Email y Password (`HU 1.0`) |
+| Cloud Firestore | Persistencia de las citas (`HU 2.0` a `HU 5.0`) |
+| Dagger Hilt (+ compilador KSP) | Inyección de dependencias |
+| Mockito (+ `kotlinx-coroutines-test`, `core-testing`) | Pruebas unitarias de los ViewModels |
+
+> Las versiones se fijan en `gradle/libs.versions.toml` al incorporarlas y se actualizan aquí.
 
 ---
 
@@ -137,18 +179,19 @@ erDiagram
 
 - **Android Studio** actualizado (compatible con AGP `9.3.0` y Gradle `9.9.2`)
 - **JDK 11+**
-- Dispositivo físico o emulador Android con **API 24+** (recomendado configurar huella digital en el emulador para probar `HU 1.0`)
+- Dispositivo físico o emulador Android con **API 24+**
+- Proyecto de **Firebase** con Authentication (Email/Password) y Firestore habilitados, y su `google-services.json` en `app/` *(objetivo de la Entrega 2)*
 
 ### 1. Clonar el repositorio
 
 ```bash
-git clone https://github.com/Ckancord33/DogApp.git
-cd DogApp
+git clone https://github.com/Ckancord33/equipoSiete-2.git
+cd equipoSiete-2
 ```
 
 ### 2. Abrir y compilar el proyecto
 
-1. Abrir la carpeta `DogApp` en **Android Studio** y esperar la sincronización de Gradle.
+1. Abrir la carpeta del proyecto en **Android Studio** y esperar la sincronización de Gradle.
 2. También es posible compilar desde terminal:
 
 ```bash
@@ -169,16 +212,16 @@ En Windows (PowerShell):
 
 ---
 
-## Estructura del repositorio
+## Estructura del repositorio (actual)
 
 ```text
-DogApp/
+equipoSiete-2/
 ├── app/
 │   ├── build.gradle.kts              # Configuración del módulo Android, dependencias y Data Binding
 │   └── src/main/
 │       ├── AndroidManifest.xml       # Manifiesto de la aplicación
 │       ├── java/com/example/dogapp/  # Código fuente Kotlin (arquitectura MVVM)
-│       │   ├── data/                 # Capa de datos (Room DAO, Database, API)
+│       │   ├── data/                 # Room DAO y Database (se elimina al migrar a Firestore)
 │       │   ├── model/                # Modelos y entidades (`Appointment`, `BreedsResponse`, `DogImageResponse`)
 │       │   ├── repository/           # Repositorios de datos (`AppointmentRepository`, `LoginRepository`)
 │       │   ├── utils/                # Utilidades y constantes (`Constants`)
@@ -192,12 +235,13 @@ DogApp/
 │       └── res/                      # Recursos (layouts, drawables, font, mipmaps, navigation, raw, values, xml)
 │           ├── font/                 # Fuentes tipográficas externas (`lilita_one_regular.ttf`)
 │           ├── layout/               # Layouts XML con Data Binding
-│           ├── navigation/           # nav_graph.xml (grafo de navegación; inicia en LoginFragment)
-│           └── raw/                  # Animaciones Lottie JSON (`fingerprint_biometric_scan.json`)
+│           ├── navigation/           # nav_graph.xml (grafo de navegación)
+│           └── raw/                  # Animaciones JSON
+├── docs/                             # Material del curso y PDFs de las historias de usuario (Entrega 1 y 2)
 ├── gradle/
 │   ├── libs.versions.toml            # Catálogo centralizado de versiones
 │   └── wrapper/                      # Gradle Wrapper (9.9.2)
-├── AGENTS.md                         # Reglas y convenciones del proyecto
+├── AGENTS.md                         # Reglas, contexto de la Entrega 2 y convenciones del proyecto (para IAs)
 ├── COLOR_PALETTE.md                  # Paleta de colores oficial y uso por HU
 ├── COURSE_STYLE_GUIDE.md             # Temas vistos en clase y estilo de código del profesor (guía para IAs)
 ├── build.gradle.kts                  # Configuración raíz de Gradle
@@ -206,12 +250,16 @@ DogApp/
 └── README.md                         # Documentación principal
 ```
 
+> La estructura se actualizará conforme avance la migración (por ejemplo, paquete `di/` de Hilt y eliminación de `data/`).
+
 ---
 
 ## Enlaces del proyecto
 
-- **Repositorio GitHub:** [github.com/Ckancord33/DogApp](https://github.com/Ckancord33/DogApp)
-- **Tablero Jira:** [Tablero Scrum — DogApp](https://correounivalle-team-lpwm25yi.atlassian.net/jira/software/projects/SCRUM/boards/1?filter=&groupBy=none&atlOrigin=eyJpIjoiNzU1MmE5YzA5MjViNGQ3ZjhmMTFlNTkzYWZhMGQ1YTAiLCJwIjoiaiJ9)
+- **Repositorio de la Entrega 2:** [github.com/Ckancord33/equipoSiete-2](https://github.com/Ckancord33/equipoSiete-2)
+- **Repositorio original (Entrega 1):** [github.com/Ckancord33/equipoSiete](https://github.com/Ckancord33/equipoSiete)
+- **Tablero Jira (Entrega 2):** [Jira — DogApp 2 (proyecto KAN)](https://dog-app-2.atlassian.net/jira/software/projects/KAN/list)
+- **Rúbrica e historias de usuario:** [`docs/HU_miniproyectoDogApp_Pro2.pdf`](docs/HU_miniproyectoDogApp_Pro2.pdf)
 - **Docente:** Ing. Walter Medina
 
 ---
