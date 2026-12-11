@@ -162,12 +162,21 @@ Fuente: [`docs/HU_miniproyectoDogApp_Pro2.pdf`](docs/HU_miniproyectoDogApp_Pro2.
 | `androidx.test.ext:junit` | `1.3.0` | Extensiones JUnit para instrumentación — se mantiene |
 | `androidx.test.espresso:espresso-core` | `3.7.0` | Pruebas de UI — se mantiene |
 
-### Dependencias a incorporar en la Entrega 2
+### Firebase (ya incorporado en el build)
+
+| Librería / Plugin | Versión | Uso |
+|---|---|---|
+| `com.google.firebase:firebase-bom` | `35.3.0` | Fija las versiones de las librerías de Firebase |
+| `com.google.firebase:firebase-auth` | (BoM) | Login y Registro con Email y Password (`HU 1.0`) |
+| `com.google.firebase:firebase-firestore` | (BoM) | Persistencia de las citas (`HU 2.0` a `HU 5.0`) |
+| `com.google.gms.google-services` (plugin) | `4.6.0` | Lee `app/google-services.json` |
+
+El archivo `app/google-services.json` ya está agregado al proyecto. Las librerías se declaran en `gradle/libs.versions.toml`; aún falta escribir el código que las usa.
+
+### Dependencias pendientes de incorporar en la Entrega 2
 
 | Librería | Uso |
 |---|---|
-| Firebase Authentication | Login y Registro con Email y Password (`HU 1.0`) |
-| Cloud Firestore | Persistencia de las citas (`HU 2.0` a `HU 5.0`) |
 | Dagger Hilt (+ compilador KSP) | Inyección de dependencias |
 | Mockito (+ `kotlinx-coroutines-test`, `core-testing`) | Pruebas unitarias de los ViewModels |
 
@@ -180,7 +189,16 @@ Fuente: [`docs/HU_miniproyectoDogApp_Pro2.pdf`](docs/HU_miniproyectoDogApp_Pro2.
 - **Android Studio** actualizado (compatible con AGP `9.3.0` y Gradle `9.9.2`)
 - **JDK 11+**
 - Dispositivo físico o emulador Android con **API 24+**
-- Proyecto de **Firebase** con Authentication (Email/Password) y Firestore habilitados, y su `google-services.json` en `app/` *(objetivo de la Entrega 2)*
+- Proyecto de **Firebase** configurado (ver [Configuración de Firebase](#configuración-de-firebase)); el `google-services.json` ya está en `app/`
+
+### Configuración de Firebase
+
+La app necesita un proyecto de Firebase propio. Si se usa uno distinto al actual (por ejemplo, otra cuenta):
+
+1. Registrar una app Android con el nombre de paquete **`com.example.dogapp`** (debe coincidir con el `applicationId`; si no, el build falla con `No matching client found for package name`).
+2. En **Authentication → Sign-in method**, habilitar **Correo electrónico/contraseña**.
+3. En **Firestore Database**, crear la base de datos y publicar las reglas de seguridad. Durante el desarrollo se usa el modo de prueba; antes de la sustentación deben exigir sesión iniciada (`request.auth != null`).
+4. Descargar `google-services.json` y reemplazar el de `app/`. Luego sincronizar Gradle (y *Clean Project*).
 
 ### 1. Clonar el repositorio
 

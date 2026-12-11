@@ -1,13 +1,13 @@
 {
   "project_info": {
-    "project_number": "425629739118",
-    "project_id": "dog-app-4eeec",
-    "storage_bucket": "dog-app-4eeec.firebasestorage.app"
+    "project_number": "1035315447831",
+    "project_id": "dogapp-a48f8",
+    "storage_bucket": "dogapp-a48f8.firebasestorage.app"
   },
   "client": [
     {
       "client_info": {
-        "mobilesdk_app_id": "1:425629739118:android:c1b225dc2fcc6c748c1e7f",
+        "mobilesdk_app_id": "1:1035315447831:android:c18a8d04ac5c8780233452",
         "android_client_info": {
           "package_name": "com.example.dogapp"
         }
@@ -15,7 +15,7 @@
       "oauth_client": [],
       "api_key": [
         {
-          "current_key": "AIzaSyBUtOivA8vxR85gD_9mkQV2YmcCXnzN1wk"
+          "current_key": "AIzaSyDyX4eccdOcEjZH773AVjY7D7p1If3fX0s"
         }
       ],
       "services": {
