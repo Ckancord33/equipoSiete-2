@@ -32,7 +32,7 @@ Sources: `docs/clase1.pdf` … `docs/clase10.pdf`, `docs/clase12.pdf`, `docs/HU_
 - Implement them in the simplest possible way, following the same Fragment / ViewModel / Repository / Data Binding style. See section 7.
 
 ### Legacy from Entrega 1 (remove, do not extend)
-- **Room** (`data/` package, `AppointmentDao`, `AppointmentDB`, `Appointment` as `@Entity`), the Room KSP compiler, **biometric login** (`androidx.biometric`) and the **Lottie** fingerprint animation. Pro2 replaces them; delete whatever ends up unused.
+- **Room** (`data/` package, `AppointmentDao`, `AppointmentDB`, `Appointment` as `@Entity`) and the Room KSP compiler. Pro2 replaces them with Firestore; delete whatever ends up unused. The biometric login and the Lottie fingerprint animation were already removed (the login screen is now a provisional `Continuar` button until the Firebase login is built; the Lottie library is kept only in case the splash needs it).
 
 ### Do NOT introduce (not seen in class and not required by Pro2)
 Jetpack Compose, Koin, Flow/StateFlow (use `LiveData`), RxJava, Safe Args, Paging, DataStore, WorkManager, Ktor/OkHttp interceptors, Coil/Picasso (use Glide), Moshi/kotlinx.serialization (use Gson), `ListAdapter`/`DiffUtil`, `findViewById`, plain View Binding without `<layout>`, sealed `UiState` / `Result` wrappers, use cases / clean-architecture layers beyond Repository.

@@ -55,21 +55,24 @@
             app:layout_constraintHorizontal_bias="0.46"
             app:layout_constraintStart_toStartOf="parent" />
 
-        <com.airbnb.lottie.LottieAnimationView
-            android:id="@+id/lottieFingerprint"
-            android:layout_width="210dp"
-            android:layout_height="210dp"
-            android:clickable="true"
-            android:contentDescription="@string/login_fingerprint_description"
-            android:focusable="true"
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnContinue"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:minWidth="184dp"
+            android:minHeight="52dp"
+            android:paddingHorizontal="28dp"
+            android:text="@string/login_continue_button"
+            android:textAllCaps="false"
+            android:textColor="@color/white"
+            android:textSize="15sp"
+            app:backgroundTint="@color/accent_pink"
+            app:cornerRadius="28dp"
             app:layout_constraintBottom_toBottomOf="parent"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toBottomOf="@id/tvBrandTitle"
-            app:layout_constraintVertical_bias="0.38"
-            app:lottie_autoPlay="true"
-            app:lottie_loop="true"
-            app:lottie_rawRes="@raw/fingerprint_biometric_scan" />
+            app:layout_constraintVertical_bias="0.38" />
 
     </androidx.constraintlayout.widget.ConstraintLayout>
 </layout>

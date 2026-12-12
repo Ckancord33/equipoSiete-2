@@ -72,9 +72,6 @@ dependencies {
     // Lottie
     implementation(libs.lottie)
 
-    // Biometric
-    implementation(libs.androidx.biometric) 
-
     testImplementation(libs.junit)
     androidTestImplementation(libs.androidx.espresso.core)
     androidTestImplementation(libs.androidx.junit)

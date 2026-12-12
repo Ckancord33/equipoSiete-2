@@ -35,7 +35,7 @@ This document defines the official color tokens for **DogApp** in [`app/src/main
 - **Screen background:** `@color/home_header_background` (`#242B30`, no toolbar).
 - **Title `"DogApp"`:** `@color/white` bold.
 - **Top-right dog image:** Transparent background asset.
-- **Biometric prompt:** Native system `BiometricPrompt` dialog.
+- **`Continuar` button:** `@color/accent_pink` background, `@color/white` text. Provisional until the Firebase login (Entrega 2) replaces it.
 
 ### HU 2.0 — Home Administrador de Citas (Reference Layout)
 Implemented in [`fragment_home.xml`](app/src/main/res/layout/fragment_home.xml) and [`item_appointment.xml`](app/src/main/res/layout/item_appointment.xml):
