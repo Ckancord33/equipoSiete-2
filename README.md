@@ -19,7 +19,7 @@ Este repositorio es la **Entrega 2** de DogApp. Parte del proyecto original de l
 
 El proyecto se adapta lo necesario para cumplir la nueva rúbrica, usando **Firebase** (Authentication + Firestore) y **Dagger Hilt**, sin dejar código viejo sin uso (Criterio General del PDF).
 
-> **Estado actual:** Hilt ya está aplicado y se quitó la biometría: la pantalla de login es provisional, con un botón `Continuar` que lleva al Home, hasta implementar el login real con Firebase Auth. Siguen pendientes la migración de las citas a Firestore, el splash, las pruebas con Mockito y las reglas de Firestore. Las secciones marcadas como *actual* describen lo heredado de la Entrega 1 que aún está en el código.
+> **Estado actual:** Hilt ya está aplicado, el splash (`HU 0.1`) está hecho (animación Lottie, 5 segundos) y se quitó la biometría: la pantalla de login es provisional, con un botón `Continuar` que lleva al Home, hasta implementar el login real con Firebase Auth. Siguen pendientes la migración de las citas a Firestore, el splash, las pruebas con Mockito y las reglas de Firestore. Las secciones marcadas como *actual* describen lo heredado de la Entrega 1 que aún está en el código.
 
 ---
 
@@ -156,7 +156,7 @@ Fuente: [`docs/HU_miniproyectoDogApp_Pro2.pdf`](docs/HU_miniproyectoDogApp_Pro2.
 | `androidx.fragment:fragment-ktx` | `1.9.1` | Extensiones para Fragments (`by viewModels()`) — se mantiene |
 | `com.github.bumptech.glide:glide` | `5.0.9` | Carga de la imagen circular de la mascota (5.0.10 requiere kotlin-stdlib 2.4, incompatible con el compilador Kotlin 2.2 que trae AGP) — se mantiene |
 | `com.squareup.retrofit2:retrofit` / `converter-gson` | `2.9.0` | Consumo de la API Dog CEO — se mantiene |
-| `com.airbnb.android:lottie` | `6.7.1` | Sin uso por ahora (se usaba en el login de la Entrega 1); se conserva por si el splash (`HU 0.1`) lo necesita, y se elimina si no se usa |
+| `com.airbnb.android:lottie` | `6.7.1` | Animación del perro en el splash (`HU 0.1`), en `res/raw/` |
 | `junit:junit` | `4.13.2` | Pruebas unitarias locales — se mantiene |
 | `androidx.test.ext:junit` | `1.3.0` | Extensiones JUnit para instrumentación — se mantiene |
 | `androidx.test.espresso:espresso-core` | `3.7.0` | Pruebas de UI — se mantiene |
@@ -255,7 +255,7 @@ equipoSiete-2/
 │       │   ├── utils/                # Utilidades y constantes (`Constants`)
 │       │   ├── view/                 # Capa de interfaz de usuario
 │       │   │   ├── adapter/          # Adaptadores de RecyclerView (`AppointmentAdapter`)
-│       │   │   ├── fragment/         # Fragments de navegación (`LoginFragment`, `HomeFragment`, `NewAppointmentFragment`, `DetailFragment`, `EditAppointmentFragment`)
+│       │   │   ├── fragment/         # Fragments de navegación (`SplashFragment`, `LoginFragment`, `HomeFragment`, `NewAppointmentFragment`, `DetailFragment`, `EditAppointmentFragment`)
 │       │   │   ├── viewholder/       # ViewHolders de RecyclerView (`AppointmentViewHolder`)
 │       │   │   └── MainActivity.kt   # Activity principal (aloja el NavHostFragment)
 │       │   ├── viewmodel/            # ViewModels (MVVM, `AppointmentViewModel`)

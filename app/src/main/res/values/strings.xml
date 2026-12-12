@@ -9,6 +9,10 @@
     <string name="home_pet_photo_description">Foto de la mascota</string>
     <string name="home_turn_format"># %1$d</string>
 
+    <!-- Splash (HU 0.1) -->
+    <string name="splash_title">DogApp</string>
+    <string name="splash_icon_description">Ícono animado de DogApp</string>
+
     <!-- Login (HU 1.0) -->
     <string name="login_title">DogApp</string>
     <string name="login_dog_head_description">Cabeza de perro</string>

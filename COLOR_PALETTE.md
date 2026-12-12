@@ -31,6 +31,11 @@ This document defines the official color tokens for **DogApp** in [`app/src/main
 
 ## Screen-by-Screen Mapping (User Stories)
 
+### HU 0.1 — Ventana Splash
+- **Screen background:** `@color/home_header_background` (`#242B30`, no toolbar). It is the same dark tone shown in the HU 0.1 mockup.
+- **Animated icon (center):** Lottie animation `res/raw/dog_splash_dancing.json` (alternative: `dog_splash_long.json`) (transparent background, vector).
+- **Title `"DogApp"`:** `@color/white` bold, below the icon, font `lilita_one_regular`.
+
 ### HU 1.0 — Ventana Login
 - **Screen background:** `@color/home_header_background` (`#242B30`, no toolbar).
 - **Title `"DogApp"`:** `@color/white` bold.
