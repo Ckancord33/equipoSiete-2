@@ -19,7 +19,7 @@ Este repositorio es la **Entrega 2** de DogApp. Parte del proyecto original de l
 
 El proyecto se adapta lo necesario para cumplir la nueva rúbrica, usando **Firebase** (Authentication + Firestore) y **Dagger Hilt**, sin dejar código viejo sin uso (Criterio General del PDF).
 
-> **Estado actual:** Hilt ya está aplicado, el splash (`HU 0.1`) está hecho (animación Lottie, 5 segundos) y se quitó la biometría. La ventana de Login y Registro (`HU 1.0`) ya tiene el diseño de la HU (campos `Email` y `Password`, botón `Login` y texto `Regístrate`, que se habilitan solo cuando ambos campos están llenos); `Login` y `Regístrate` validan con Firebase Authentication (`LoginFragment` → `LoginViewModel` → `AuthRepository`): con éxito van al Home y con error muestran los Toasts `Login incorrecto` o `Error en el registro`. Siguen pendientes la migración de las citas a Firestore, las pruebas con Mockito y las reglas de Firestore. Las secciones marcadas como *actual* describen lo heredado de la Entrega 1 que aún está en el código.
+> **Estado actual:** Hilt ya está aplicado, el splash (`HU 0.1`) está hecho (animación Lottie, 5 segundos) y se quitó la biometría. La ventana de Login y Registro (`HU 1.0`) ya tiene el diseño de la HU (campos `Email` y `Password`, botón `Login` y texto `Regístrate`, que se habilitan solo cuando ambos campos están llenos); `Login` y `Regístrate` validan con Firebase Authentication (`LoginFragment` → `LoginViewModel` → `AuthRepository`): con éxito van al Home y con error muestran los Toasts `Login incorrecto` o `Error en el registro`. El `LoginViewModel` tiene pruebas JUnit + Mockito para todos sus métodos. Siguen pendientes la migración de las citas a Firestore, las pruebas del `AppointmentViewModel` y las reglas de Firestore. Las secciones marcadas como *actual* describen lo heredado de la Entrega 1 que aún está en el código.
 
 ---
 
@@ -182,11 +182,20 @@ El archivo `app/google-services.json` ya está agregado al proyecto. Las librer�
 
 Se aplica con `DogApp` (`@HiltAndroidApp`), `@AndroidEntryPoint` en `MainActivity` y los Fragments, `@HiltViewModel` en los ViewModels y el módulo `di/Module.kt`.
 
+### Pruebas unitarias (ya incorporadas en el build)
+
+| Librería | Versión | Uso |
+|---|---|---|
+| `org.mockito:mockito-core` | `5.14.2` | Mocks de los Repositories en las pruebas de los ViewModels (incluye el *mock maker* inline, necesario para clases finales de Kotlin) |
+| `androidx.arch.core:core-testing` | `2.2.0` | `InstantTaskExecutorRule` para que `LiveData` funcione en pruebas locales |
+
+`LoginViewModelTest` (en `app/src/test/`) cubre `loginUser` y `registerUser` (2 de 2 métodos): simula la respuesta de Firebase capturando el callback del `AuthRepository` con `ArgumentCaptor`.
+
 ### Dependencias pendientes de incorporar en la Entrega 2
 
 | Librería | Uso |
 |---|---|
-| Mockito (+ `kotlinx-coroutines-test`, `core-testing`) | Pruebas unitarias de los ViewModels |
+| `kotlinx-coroutines-test` | Pruebas del `AppointmentViewModel` (usa corrutinas) |
 
 > Las versiones se fijan en `gradle/libs.versions.toml` al incorporarlas y se actualizan aquí.
 
@@ -244,6 +253,7 @@ En Windows (PowerShell):
 equipoSiete-2/
 ├── app/
 │   ├── build.gradle.kts              # Configuración del módulo Android, dependencias y Data Binding
+│   ├── src/test/                     # Pruebas unitarias JUnit + Mockito (`viewmodel/LoginViewModelTest`)
 │   └── src/main/
 │       ├── AndroidManifest.xml       # Manifiesto de la aplicación
 │       ├── java/com/example/dogapp/  # Código fuente Kotlin (arquitectura MVVM)
