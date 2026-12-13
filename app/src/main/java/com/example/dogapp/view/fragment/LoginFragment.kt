@@ -27,7 +27,8 @@ class LoginFragment : Fragment() {
     }
 
     private fun controladores() {
-        binding.btnContinue.setOnClickListener {
+        // Temporary: replaced by Firebase Authentication in stage 4 of the HU 1.0 plan.
+        binding.btnLogin.setOnClickListener {
             findNavController().navigate(R.id.action_loginFragment_to_homeFragment)
         }
     }
