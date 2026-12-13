@@ -20,6 +20,8 @@
     <string name="login_password_hint">Password</string>
     <string name="login_button">Login</string>
     <string name="login_register">Regístrate</string>
+    <string name="login_error">Login incorrecto</string>
+    <string name="register_error">Error en el registro</string>
 
     <!-- Toolbar & Nueva Cita (HU 3.0) -->
     <string name="toolbar_back_description">Volver</string>
