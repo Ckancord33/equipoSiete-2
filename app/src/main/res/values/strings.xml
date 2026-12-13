@@ -16,7 +16,12 @@
     <!-- Login (HU 1.0) -->
     <string name="login_title">DogApp</string>
     <string name="login_dog_head_description">Cabeza de perro</string>
-    <string name="login_continue_button">Continuar</string>
+    <string name="login_email_hint">Email</string>
+    <string name="login_password_hint">Password</string>
+    <string name="login_button">Login</string>
+    <string name="login_register">Regístrate</string>
+    <string name="login_error">Login incorrecto</string>
+    <string name="register_error">Error en el registro</string>
 
     <!-- Toolbar & Nueva Cita (HU 3.0) -->
     <string name="toolbar_back_description">Volver</string>

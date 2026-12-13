@@ -25,6 +25,20 @@
         <item name="android:textColorHint">@color/text_secondary</item>
     </style>
 
+    <style name="Widget.DogApp.TextInputLayout.Login" parent="Widget.Material3.TextInputLayout.OutlinedBox">
+        <item name="boxStrokeWidth">1dp</item>
+        <item name="boxStrokeWidthFocused">2dp</item>
+        <item name="boxStrokeColor">@color/login_input_stroke_selector</item>
+        <item name="boxBackgroundColor">@color/login_input_background</item>
+        <item name="boxCornerRadiusTopStart">4dp</item>
+        <item name="boxCornerRadiusTopEnd">4dp</item>
+        <item name="boxCornerRadiusBottomStart">4dp</item>
+        <item name="boxCornerRadiusBottomEnd">4dp</item>
+        <item name="hintTextColor">@color/white</item>
+        <item name="android:textColorHint">@color/white</item>
+        <item name="cursorColor">@color/white</item>
+    </style>
+
     <style name="ThemeOverlay.DogApp.Spinner" parent="">
         <item name="android:textColorPrimary">@color/text_primary</item>
         <item name="android:textColor">@color/text_primary</item>

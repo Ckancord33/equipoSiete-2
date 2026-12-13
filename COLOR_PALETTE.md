@@ -26,6 +26,8 @@ This document defines the official color tokens for **DogApp** in [`app/src/main
 | `input_focus_purple` | `#FF6200EE` | Purple | Focused `TextInputLayout` border and floating hint highlight in `HU 3.0` and `HU 5.0`. |
 | `input_stroke_default` | `#FFBDBDBD` | Light Gray | Unfocused `TextInputLayout` outline border in `HU 3.0` and `HU 5.0`. |
 | `action_edit_dark_blue` | `#FF1B263B` | Dark Navy Blue | Edit floating action button (`HU 4.0` bottom-right). |
+| `login_input_background` | `#FF1E2428` | Darker Slate | Fill of the `Email` and `Password` fields in `HU 1.0`, slightly darker than the login background. |
+| `login_input_stroke` | `#FF15191C` | Near Black | Unfocused border of the `Email` and `Password` fields in `HU 1.0` (focused border is `white`). |
 
 ---
 
@@ -40,7 +42,9 @@ This document defines the official color tokens for **DogApp** in [`app/src/main
 - **Screen background:** `@color/home_header_background` (`#242B30`, no toolbar).
 - **Title `"DogApp"`:** `@color/white` bold.
 - **Top-right dog image:** Transparent background asset.
-- **`Continuar` button:** `@color/accent_pink` background, `@color/white` text. Provisional until the Firebase login (Entrega 2) replaces it.
+- **`Email` / `Password` fields (`Widget.DogApp.TextInputLayout.Login`):** box fill `@color/login_input_background`, unfocused border `@color/login_input_stroke`, focused border `@color/white` (selector `res/color/login_input_stroke_selector.xml`), hint, text and cursor `@color/white`.
+- **`Login` button:** `@color/accent_pink` background (the HU text says "naranja", but the HU screenshot shows this coral tone, so the screenshot is followed). Text `@color/white` when enabled and `@color/text_secondary` when disabled (selector `res/color/login_button_text_selector.xml`).
+- **`Regístrate` text button:** `@color/white`.
 
 ### HU 2.0 — Home Administrador de Citas (Reference Layout)
 Implemented in [`fragment_home.xml`](app/src/main/res/layout/fragment_home.xml) and [`item_appointment.xml`](app/src/main/res/layout/item_appointment.xml):

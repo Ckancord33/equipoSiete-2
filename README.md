@@ -19,7 +19,7 @@ Este repositorio es la **Entrega 2** de DogApp. Parte del proyecto original de l
 
 El proyecto se adapta lo necesario para cumplir la nueva rúbrica, usando **Firebase** (Authentication + Firestore) y **Dagger Hilt**, sin dejar código viejo sin uso (Criterio General del PDF).
 
-> **Estado actual:** Hilt ya está aplicado (incluyendo `FirebaseFirestore`), el splash (`HU 0.1`) está hecho (animación Lottie, 5 segundos), la creación (`HU 3.0`), el detalle/eliminación (`HU 4.0`) y la edición de citas (`HU 5.0`) ya operan contra **Cloud Firestore** (colección `appointments`) con pruebas unitarias en **JUnit + Mockito** (`AppointmentViewModelTest`, 100 % de los métodos de `AppointmentViewModel`), y se quitó la biometría (el login actual es provisional con un botón `Continuar`). Siguen pendientes el login/registro con Firebase Auth (`HU 1.0`), la migración a Firestore del listado en Home (`HU 2.0`, para luego eliminar Room por completo), pruebas del ViewModel de Auth y las reglas de seguridad de Firestore. Las secciones marcadas como *actual* describen lo heredado de la Entrega 1 que aún está en el código.
+> **Estado actual:** Hilt ya está aplicado (incluyendo `FirebaseAuth` y `FirebaseFirestore`), el splash (`HU 0.1`) está hecho (animación Lottie, 5 segundos), el Login y Registro (`HU 1.0`) funciona con Firebase Authentication (`LoginFragment` → `LoginViewModel` → `AuthRepository`), y la creación (`HU 3.0`), el detalle/eliminación (`HU 4.0`) y la edición de citas (`HU 5.0`) ya operan contra **Cloud Firestore** (colección `appointments`). Tanto `LoginViewModel` (`LoginViewModelTest`, 100 %) como `AppointmentViewModel` (`AppointmentViewModelTest`, 100 %) cuentan con pruebas unitarias en **JUnit + Mockito**. Siguen pendientes la migración a Firestore del listado en Home (`HU 2.0`, para luego eliminar Room por completo) y las reglas de seguridad de Firestore. Las secciones marcadas como *actual* describen lo heredado de la Entrega 1 que aún está en el código.
 
 ---
 
@@ -173,7 +173,7 @@ Fuente: [`docs/HU_miniproyectoDogApp_Pro2.pdf`](docs/HU_miniproyectoDogApp_Pro2.
 | `com.google.firebase:firebase-firestore` | (BoM) | Persistencia de las citas (`HU 2.0` a `HU 5.0`) |
 | `com.google.gms.google-services` (plugin) | `4.6.0` | Lee `app/google-services.json` |
 
-El archivo `app/google-services.json` ya está agregado al proyecto. `FirebaseFirestore` ya se provee desde `di/Module.kt` y se usa en `HU 3.0` (`saveAppointment`), `HU 4.0` (`getAppointmentById`, `deleteAppointment`) y `HU 5.0` (`updateAppointment`); aún falta migrar `HU 2.0` (`getListAppointment`) e implementar `FirebaseAuth` (`HU 1.0`).
+El archivo `app/google-services.json` ya está agregado al proyecto. `FirebaseAuth` y `FirebaseFirestore` se proveen con Hilt en `di/Module.kt`: `FirebaseAuth` lo usa `AuthRepository` (`HU 1.0`, login y registro con listeners `addOnCompleteListener`) y `FirebaseFirestore` lo usa `AppointmentRepository` en `HU 3.0` (`saveAppointment`), `HU 4.0` (`getAppointmentById`, `deleteAppointment`) y `HU 5.0` (`updateAppointment`); solo falta migrar `HU 2.0` (`getListAppointment`).
 
 ### Dagger Hilt (ya incorporado en el build)
 
@@ -185,9 +185,16 @@ El archivo `app/google-services.json` ya está agregado al proyecto. `FirebaseFi
 
 Se aplica con `DogApp` (`@HiltAndroidApp`), `@AndroidEntryPoint` en `MainActivity` y los Fragments, `@HiltViewModel` en los ViewModels y el módulo `di/Module.kt`.
 
-### Pruebas unitarias (ya incorporado en el build)
+### Pruebas unitarias (ya incorporadas en el build)
 
-Las dependencias de pruebas (`junit`, `mockito-core`, `kotlinx-coroutines-test` y `androidx.arch.core:core-testing`) están configuradas en `gradle/libs.versions.toml` y `app/build.gradle.kts`, junto con `AppointmentViewModelTest` en `app/src/test/`.
+| Librería | Versión | Uso |
+|---|---|---|
+| `org.mockito:mockito-core` | `5.14.2` | Mocks de los Repositories en las pruebas de los ViewModels (incluye el *mock maker* inline, necesario para clases finales de Kotlin) |
+| `org.jetbrains.kotlinx:kotlinx-coroutines-test` | `1.11.0` | Ejecución controlada de corrutinas en pruebas de `AppointmentViewModel` |
+| `androidx.arch.core:core-testing` | `2.2.0` | `InstantTaskExecutorRule` para que `LiveData` funcione en pruebas locales |
+
+- `LoginViewModelTest` (en `app/src/test/`): cubre `loginUser` y `registerUser` (100 % de los métodos de `LoginViewModel`).
+- `AppointmentViewModelTest` (en `app/src/test/`): cubre `saveAppointment`, `clearSaveAppointmentState`, `getListAppointment`, `getAppointmentById`, `deleteAppointment`, `clearDeleteAppointmentState`, `updateAppointment`, `clearUpdateAppointmentState` y `getBreeds` (100 % de los métodos de `AppointmentViewModel`).
 
 ---
 
@@ -203,7 +210,7 @@ Las dependencias de pruebas (`junit`, `mockito-core`, `kotlinx-coroutines-test` 
 La app necesita un proyecto de Firebase propio. Si se usa uno distinto al actual (por ejemplo, otra cuenta):
 
 1. Registrar una app Android con el nombre de paquete **`com.example.dogapp`** (debe coincidir con el `applicationId`; si no, el build falla con `No matching client found for package name`).
-2. En **Authentication → Sign-in method**, habilitar **Correo electrónico/contraseña**.
+2. En **Authentication → Sign-in method**, habilitar **Correo electrónico/contraseña**. Firebase exige contraseñas de al menos 6 caracteres y el campo `Password` admite máximo 6 dígitos, así que para registrarse la contraseña debe tener **exactamente 6 dígitos**; con menos, la app muestra `Error en el registro`.
 3. En **Firestore Database**, crear la base de datos y publicar las reglas de seguridad. Durante el desarrollo se usa el modo de prueba; antes de la sustentación deben exigir sesión iniciada (`request.auth != null`).
 4. Descargar `google-services.json` y reemplazar el de `app/`. Luego sincronizar Gradle (y *Clean Project*).
 
@@ -243,23 +250,25 @@ En Windows (PowerShell):
 equipoSiete-2/
 ├── app/
 │   ├── build.gradle.kts              # Configuración del módulo Android, dependencias y Data Binding
+│   ├── src/test/                     # Pruebas unitarias JUnit + Mockito (`viewmodel/LoginViewModelTest`, `viewmodel/AppointmentViewModelTest`)
 │   └── src/main/
 │       ├── AndroidManifest.xml       # Manifiesto de la aplicación
 │       ├── java/com/example/dogapp/  # Código fuente Kotlin (arquitectura MVVM)
 │       │   ├── DogApp.kt             # Application con `@HiltAndroidApp`
 │       │   ├── data/                 # Room DAO y Database (se elimina al migrar a Firestore)
-│       │   ├── di/                   # Módulo de Hilt (`Module`: Retrofit, `ApiService`, `FirebaseFirestore`, Room temporal)
+│       │   ├── di/                   # Módulo de Hilt (`Module`: Retrofit, `ApiService`, `FirebaseAuth`, `FirebaseFirestore`, Room temporal)
 │       │   ├── model/                # Modelos y entidades (`Appointment`, `BreedsResponse`, `DogImageResponse`)
-│       │   ├── repository/           # Repositorios de datos (`AppointmentRepository`)
+│       │   ├── repository/           # Repositorios de datos (`AppointmentRepository`, `AuthRepository`)
 │       │   ├── utils/                # Utilidades y constantes (`Constants`)
 │       │   ├── view/                 # Capa de interfaz de usuario
 │       │   │   ├── adapter/          # Adaptadores de RecyclerView (`AppointmentAdapter`)
 │       │   │   ├── fragment/         # Fragments de navegación (`SplashFragment`, `LoginFragment`, `HomeFragment`, `NewAppointmentFragment`, `DetailFragment`, `EditAppointmentFragment`)
 │       │   │   ├── viewholder/       # ViewHolders de RecyclerView (`AppointmentViewHolder`)
 │       │   │   └── MainActivity.kt   # Activity principal (aloja el NavHostFragment)
-│       │   ├── viewmodel/            # ViewModels (MVVM, `AppointmentViewModel`)
+│       │   ├── viewmodel/            # ViewModels (MVVM, `AppointmentViewModel`, `LoginViewModel`)
 │       │   └── webservice/           # Interfaz Retrofit (`ApiService`)
-│       └── res/                      # Recursos (layouts, drawables, font, mipmaps, navigation, raw, values, xml)
+│       └── res/                      # Recursos (layouts, drawables, color, font, mipmaps, navigation, raw, values, xml)
+│           ├── color/                # Selectores de color por estado (bordes de inputs y textos del login)
 │           ├── font/                 # Fuentes tipográficas externas (`lilita_one_regular.ttf`)
 │           ├── layout/               # Layouts XML con Data Binding
 │           ├── navigation/           # nav_graph.xml (grafo de navegación)
