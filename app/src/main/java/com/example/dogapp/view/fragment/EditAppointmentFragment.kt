@@ -83,14 +83,7 @@ class EditAppointmentFragment : Fragment() {
             phone = newPhone
         )
         binding.btnEditAppointment.isEnabled = false
-        appointmentViewModel.updateAppointment(updatedAppointment, breedChanged) {
-            Toast.makeText(
-                context,
-                getString(R.string.edit_appointment_success),
-                Toast.LENGTH_SHORT
-            ).show()
-            findNavController().popBackStack(R.id.homeFragment, false)
-        }
+        appointmentViewModel.updateAppointment(updatedAppointment, breedChanged)
     }
 
     private fun validarDatos() {
@@ -117,12 +110,41 @@ class EditAppointmentFragment : Fragment() {
         binding.btnEditAppointment.backgroundTintList =
             ColorStateList.valueOf(ContextCompat.getColor(requireContext(), bgColor))
         binding.btnEditAppointment.setTextColor(ContextCompat.getColor(requireContext(), textColor))
+        binding.btnEditAppointment.iconTint =
+            ColorStateList.valueOf(ContextCompat.getColor(requireContext(), textColor))
         binding.btnEditAppointment.setTypeface(null, if (isEnabled) Typeface.BOLD else Typeface.NORMAL)
     }
 
     private fun observerViewModel() {
         observerListBreeds()
+        observerUpdateAppointment()
         observerProgress()
+    }
+
+    private fun observerUpdateAppointment() {
+        appointmentViewModel.updateAppointmentState.observe(viewLifecycleOwner) { updated ->
+            when (updated) {
+                true -> {
+                    appointmentViewModel.clearUpdateAppointmentState()
+                    Toast.makeText(
+                        context,
+                        getString(R.string.edit_appointment_success),
+                        Toast.LENGTH_SHORT
+                    ).show()
+                    findNavController().popBackStack(R.id.homeFragment, false)
+                }
+                false -> {
+                    appointmentViewModel.clearUpdateAppointmentState()
+                    actualizarEstadoBotonEditar(true)
+                    Toast.makeText(
+                        context,
+                        getString(R.string.edit_appointment_error),
+                        Toast.LENGTH_SHORT
+                    ).show()
+                }
+                null -> Unit
+            }
+        }
     }
 
     private fun observerListBreeds() {

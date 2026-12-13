@@ -8,6 +8,7 @@ import com.example.dogapp.utils.Constants.BASE_URL
 import com.example.dogapp.utils.Constants.NAME_BD
 import com.example.dogapp.webservice.ApiService
 import com.google.firebase.auth.FirebaseAuth
+import com.google.firebase.firestore.FirebaseFirestore
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
@@ -40,6 +41,12 @@ object Module {
     @Provides
     fun provideFirebaseAuth(): FirebaseAuth {
         return FirebaseAuth.getInstance()
+    }
+
+    @Singleton
+    @Provides
+    fun provideFirestore(): FirebaseFirestore {
+        return FirebaseFirestore.getInstance()
     }
 
     // Temporal: se elimina al migrar las citas de Room a Firestore.

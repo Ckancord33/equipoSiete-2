@@ -1,5 +1,6 @@
 package com.example.dogapp.viewmodel
 
+import android.util.Log
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModel
@@ -24,19 +25,37 @@ class AppointmentViewModel @Inject constructor(
     private val _progresState = MutableLiveData(false)
     val progresState: LiveData<Boolean> = _progresState
 
-    fun saveAppointment(appointment: Appointment, onSaved: () -> Unit) {
+    private val _saveAppointmentState = MutableLiveData<Boolean?>()
+    val saveAppointmentState: LiveData<Boolean?> get() = _saveAppointmentState
+
+    private val _appointmentDetail = MutableLiveData<Appointment?>()
+    val appointmentDetail: LiveData<Appointment?> get() = _appointmentDetail
+
+    private val _deleteAppointmentState = MutableLiveData<Boolean?>()
+    val deleteAppointmentState: LiveData<Boolean?> get() = _deleteAppointmentState
+
+    private val _updateAppointmentState = MutableLiveData<Boolean?>()
+    val updateAppointmentState: LiveData<Boolean?> get() = _updateAppointmentState
+
+    fun saveAppointment(appointment: Appointment) {
         viewModelScope.launch {
             _progresState.value = true
             try {
                 val imageUrl = appointmentRepository.getDogImageByBreed(appointment.breed)
                 val appointmentWithImage = appointment.copy(imageUrl = imageUrl)
-                appointmentRepository.saveAppointment(appointmentWithImage)
+                val saved = appointmentRepository.saveAppointment(appointmentWithImage)
                 _progresState.value = false
-                onSaved()
+                _saveAppointmentState.value = saved
             } catch (e: Exception) {
+                Log.e("AppointmentViewModel", "Error al guardar la cita", e)
                 _progresState.value = false
+                _saveAppointmentState.value = false
             }
         }
+    }
+
+    fun clearSaveAppointmentState() {
+        _saveAppointmentState.value = null
     }
 
     fun getListAppointment() {
@@ -63,20 +82,39 @@ class AppointmentViewModel @Inject constructor(
         }
     }
 
-    fun deleteAppointment(appointment: Appointment, onDeleted: () -> Unit) {
+    fun getAppointmentById(id: Int) {
         viewModelScope.launch {
             _progresState.value = true
             try {
-                appointmentRepository.deleteAppointment(appointment)
+                _appointmentDetail.value = appointmentRepository.getAppointmentById(id)
                 _progresState.value = false
-                onDeleted()
             } catch (e: Exception) {
+                Log.e("AppointmentViewModel", "Error al obtener el detalle de la cita", e)
                 _progresState.value = false
             }
         }
     }
 
-    fun updateAppointment(appointment: Appointment, breedChanged: Boolean = false, onUpdated: () -> Unit) {
+    fun deleteAppointment(appointment: Appointment) {
+        viewModelScope.launch {
+            _progresState.value = true
+            try {
+                val deleted = appointmentRepository.deleteAppointment(appointment)
+                _progresState.value = false
+                _deleteAppointmentState.value = deleted
+            } catch (e: Exception) {
+                Log.e("AppointmentViewModel", "Error al eliminar la cita", e)
+                _progresState.value = false
+                _deleteAppointmentState.value = false
+            }
+        }
+    }
+
+    fun clearDeleteAppointmentState() {
+        _deleteAppointmentState.value = null
+    }
+
+    fun updateAppointment(appointment: Appointment, breedChanged: Boolean = false) {
         viewModelScope.launch {
             _progresState.value = true
             try {
@@ -87,12 +125,18 @@ class AppointmentViewModel @Inject constructor(
                     appointment.imageUrl
                 }
                 val updatedAppointment = appointment.copy(imageUrl = imageUrl)
-                appointmentRepository.updateAppointment(updatedAppointment)
+                val updated = appointmentRepository.updateAppointment(updatedAppointment)
                 _progresState.value = false
-                onUpdated()
+                _updateAppointmentState.value = updated
             } catch (e: Exception) {
+                Log.e("AppointmentViewModel", "Error al actualizar la cita", e)
                 _progresState.value = false
+                _updateAppointmentState.value = false
             }
         }
+    }
+
+    fun clearUpdateAppointmentState() {
+        _updateAppointmentState.value = null
     }
 }
