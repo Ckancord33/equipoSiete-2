@@ -19,7 +19,7 @@ Este repositorio es la **Entrega 2** de DogApp. Parte del proyecto original de l
 
 El proyecto se adapta lo necesario para cumplir la nueva rúbrica, usando **Firebase** (Authentication + Firestore) y **Dagger Hilt**, sin dejar código viejo sin uso (Criterio General del PDF).
 
-> **Estado actual:** Hilt ya está aplicado, el splash (`HU 0.1`) está hecho (animación Lottie, 5 segundos) y se quitó la biometría: la pantalla de login es provisional, con un botón `Continuar` que lleva al Home, hasta implementar el login real con Firebase Auth. Siguen pendientes la migración de las citas a Firestore, el splash, las pruebas con Mockito y las reglas de Firestore. Las secciones marcadas como *actual* describen lo heredado de la Entrega 1 que aún está en el código.
+> **Estado actual:** Hilt ya está aplicado, el splash (`HU 0.1`) está hecho (animación Lottie, 5 segundos) y se quitó la biometría. La ventana de Login y Registro (`HU 1.0`) ya tiene el diseño de la HU (campos `Email` y `Password`, botón `Login` y texto `Regístrate`, que se habilitan solo cuando ambos campos están llenos); `Login` y `Regístrate` validan con Firebase Authentication (`LoginFragment` → `LoginViewModel` → `AuthRepository`): con éxito van al Home y con error muestran los Toasts `Login incorrecto` o `Error en el registro`. El `LoginViewModel` tiene pruebas JUnit + Mockito para todos sus métodos. Siguen pendientes la migración de las citas a Firestore, las pruebas del `AppointmentViewModel` y las reglas de Firestore. Las secciones marcadas como *actual* describen lo heredado de la Entrega 1 que aún está en el código.
 
 ---
 
@@ -170,7 +170,7 @@ Fuente: [`docs/HU_miniproyectoDogApp_Pro2.pdf`](docs/HU_miniproyectoDogApp_Pro2.
 | `com.google.firebase:firebase-firestore` | (BoM) | Persistencia de las citas (`HU 2.0` a `HU 5.0`) |
 | `com.google.gms.google-services` (plugin) | `4.6.0` | Lee `app/google-services.json` |
 
-El archivo `app/google-services.json` ya está agregado al proyecto. Las librerías se declaran en `gradle/libs.versions.toml`; aún falta escribir el código que las usa.
+El archivo `app/google-services.json` ya está agregado al proyecto. Las librerías se declaran en `gradle/libs.versions.toml`. `FirebaseAuth` se provee con Hilt en `di/Module.kt` y lo usa `AuthRepository` (login y registro con listeners `addOnCompleteListener`); Firestore aún no se usa.
 
 ### Dagger Hilt (ya incorporado en el build)
 
@@ -182,11 +182,20 @@ El archivo `app/google-services.json` ya está agregado al proyecto. Las librer�
 
 Se aplica con `DogApp` (`@HiltAndroidApp`), `@AndroidEntryPoint` en `MainActivity` y los Fragments, `@HiltViewModel` en los ViewModels y el módulo `di/Module.kt`.
 
+### Pruebas unitarias (ya incorporadas en el build)
+
+| Librería | Versión | Uso |
+|---|---|---|
+| `org.mockito:mockito-core` | `5.14.2` | Mocks de los Repositories en las pruebas de los ViewModels (incluye el *mock maker* inline, necesario para clases finales de Kotlin) |
+| `androidx.arch.core:core-testing` | `2.2.0` | `InstantTaskExecutorRule` para que `LiveData` funcione en pruebas locales |
+
+`LoginViewModelTest` (en `app/src/test/`) cubre `loginUser` y `registerUser` (2 de 2 métodos): simula la respuesta de Firebase capturando el callback del `AuthRepository` con `ArgumentCaptor`.
+
 ### Dependencias pendientes de incorporar en la Entrega 2
 
 | Librería | Uso |
 |---|---|
-| Mockito (+ `kotlinx-coroutines-test`, `core-testing`) | Pruebas unitarias de los ViewModels |
+| `kotlinx-coroutines-test` | Pruebas del `AppointmentViewModel` (usa corrutinas) |
 
 > Las versiones se fijan en `gradle/libs.versions.toml` al incorporarlas y se actualizan aquí.
 
@@ -204,7 +213,7 @@ Se aplica con `DogApp` (`@HiltAndroidApp`), `@AndroidEntryPoint` en `MainActivit
 La app necesita un proyecto de Firebase propio. Si se usa uno distinto al actual (por ejemplo, otra cuenta):
 
 1. Registrar una app Android con el nombre de paquete **`com.example.dogapp`** (debe coincidir con el `applicationId`; si no, el build falla con `No matching client found for package name`).
-2. En **Authentication → Sign-in method**, habilitar **Correo electrónico/contraseña**.
+2. En **Authentication → Sign-in method**, habilitar **Correo electrónico/contraseña**. Firebase exige contraseñas de al menos 6 caracteres y el campo `Password` admite máximo 6 dígitos, así que para registrarse la contraseña debe tener **exactamente 6 dígitos**; con menos, la app muestra `Error en el registro`.
 3. En **Firestore Database**, crear la base de datos y publicar las reglas de seguridad. Durante el desarrollo se usa el modo de prueba; antes de la sustentación deben exigir sesión iniciada (`request.auth != null`).
 4. Descargar `google-services.json` y reemplazar el de `app/`. Luego sincronizar Gradle (y *Clean Project*).
 
@@ -244,23 +253,25 @@ En Windows (PowerShell):
 equipoSiete-2/
 ├── app/
 │   ├── build.gradle.kts              # Configuración del módulo Android, dependencias y Data Binding
+│   ├── src/test/                     # Pruebas unitarias JUnit + Mockito (`viewmodel/LoginViewModelTest`)
 │   └── src/main/
 │       ├── AndroidManifest.xml       # Manifiesto de la aplicación
 │       ├── java/com/example/dogapp/  # Código fuente Kotlin (arquitectura MVVM)
 │       │   ├── DogApp.kt             # Application con `@HiltAndroidApp`
 │       │   ├── data/                 # Room DAO y Database (se elimina al migrar a Firestore)
-│       │   ├── di/                   # Módulo de Hilt (`Module`: Retrofit, `ApiService`, Room temporal)
+│       │   ├── di/                   # Módulo de Hilt (`Module`: Retrofit, `ApiService`, `FirebaseAuth`, Room temporal)
 │       │   ├── model/                # Modelos y entidades (`Appointment`, `BreedsResponse`, `DogImageResponse`)
-│       │   ├── repository/           # Repositorios de datos (`AppointmentRepository`)
+│       │   ├── repository/           # Repositorios de datos (`AppointmentRepository`, `AuthRepository`)
 │       │   ├── utils/                # Utilidades y constantes (`Constants`)
 │       │   ├── view/                 # Capa de interfaz de usuario
 │       │   │   ├── adapter/          # Adaptadores de RecyclerView (`AppointmentAdapter`)
 │       │   │   ├── fragment/         # Fragments de navegación (`SplashFragment`, `LoginFragment`, `HomeFragment`, `NewAppointmentFragment`, `DetailFragment`, `EditAppointmentFragment`)
 │       │   │   ├── viewholder/       # ViewHolders de RecyclerView (`AppointmentViewHolder`)
 │       │   │   └── MainActivity.kt   # Activity principal (aloja el NavHostFragment)
-│       │   ├── viewmodel/            # ViewModels (MVVM, `AppointmentViewModel`)
+│       │   ├── viewmodel/            # ViewModels (MVVM, `AppointmentViewModel`, `LoginViewModel`)
 │       │   └── webservice/           # Interfaz Retrofit (`ApiService`)
-│       └── res/                      # Recursos (layouts, drawables, font, mipmaps, navigation, raw, values, xml)
+│       └── res/                      # Recursos (layouts, drawables, color, font, mipmaps, navigation, raw, values, xml)
+│           ├── color/                # Selectores de color por estado (bordes y textos del login)
 │           ├── font/                 # Fuentes tipográficas externas (`lilita_one_regular.ttf`)
 │           ├── layout/               # Layouts XML con Data Binding
 │           ├── navigation/           # nav_graph.xml (grafo de navegación)

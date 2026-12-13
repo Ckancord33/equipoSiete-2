@@ -19,4 +19,8 @@
     <color name="input_focus_purple">#FF6200EE</color>
     <color name="input_stroke_default">#FFBDBDBD</color>
     <color name="action_edit_dark_blue">#FF1B263B</color>
+
+    <!-- Login (HU 1.0) -->
+    <color name="login_input_background">#FF1E2428</color>
+    <color name="login_input_stroke">#FF15191C</color>
 </resources>
