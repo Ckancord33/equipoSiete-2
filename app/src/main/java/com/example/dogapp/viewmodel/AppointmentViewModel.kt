@@ -1,5 +1,6 @@
 package com.example.dogapp.viewmodel
 
+import android.util.Log
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModel
@@ -24,19 +25,28 @@ class AppointmentViewModel @Inject constructor(
     private val _progresState = MutableLiveData(false)
     val progresState: LiveData<Boolean> = _progresState
 
-    fun saveAppointment(appointment: Appointment, onSaved: () -> Unit) {
+    private val _saveAppointmentState = MutableLiveData<Boolean?>()
+    val saveAppointmentState: LiveData<Boolean?> get() = _saveAppointmentState
+
+    fun saveAppointment(appointment: Appointment) {
         viewModelScope.launch {
             _progresState.value = true
             try {
                 val imageUrl = appointmentRepository.getDogImageByBreed(appointment.breed)
                 val appointmentWithImage = appointment.copy(imageUrl = imageUrl)
-                appointmentRepository.saveAppointment(appointmentWithImage)
+                val saved = appointmentRepository.saveAppointment(appointmentWithImage)
                 _progresState.value = false
-                onSaved()
+                _saveAppointmentState.value = saved
             } catch (e: Exception) {
+                Log.e("AppointmentViewModel", "Error al guardar la cita", e)
                 _progresState.value = false
+                _saveAppointmentState.value = false
             }
         }
+    }
+
+    fun clearSaveAppointmentState() {
+        _saveAppointmentState.value = null
     }
 
     fun getListAppointment() {

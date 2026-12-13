@@ -18,9 +18,10 @@
     </style>
 
     <style name="Widget.DogApp.TextInputLayout.OutlinedBox" parent="Widget.Material3.TextInputLayout.OutlinedBox">
+        <item name="boxStrokeColor">@color/input_box_stroke_color</item>
         <item name="boxStrokeWidth">1dp</item>
         <item name="boxStrokeWidthFocused">2dp</item>
-        <item name="hintTextColor">@color/text_secondary</item>
+        <item name="hintTextColor">@color/input_focus_purple</item>
         <item name="android:textColorHint">@color/text_secondary</item>
     </style>
 

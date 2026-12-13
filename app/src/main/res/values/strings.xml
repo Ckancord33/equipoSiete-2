@@ -28,6 +28,7 @@
     <string name="new_appointment_symptoms_description">Seleccionar síntoma de la mascota</string>
     <string name="new_appointment_save_button">Guardar Cita</string>
     <string name="new_appointment_select_symptom_error">Selecciona un síntoma</string>
+    <string name="new_appointment_save_error">Error al guardar la cita</string>
 
     <!-- Detalle de la Cita (HU 4.0) -->
     <string name="detail_symptom_label">Síntoma:</string>

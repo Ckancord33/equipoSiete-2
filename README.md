@@ -19,7 +19,7 @@ Este repositorio es la **Entrega 2** de DogApp. Parte del proyecto original de l
 
 El proyecto se adapta lo necesario para cumplir la nueva rúbrica, usando **Firebase** (Authentication + Firestore) y **Dagger Hilt**, sin dejar código viejo sin uso (Criterio General del PDF).
 
-> **Estado actual:** Hilt ya está aplicado, el splash (`HU 0.1`) está hecho (animación Lottie, 5 segundos) y se quitó la biometría: la pantalla de login es provisional, con un botón `Continuar` que lleva al Home, hasta implementar el login real con Firebase Auth. Siguen pendientes la migración de las citas a Firestore, el splash, las pruebas con Mockito y las reglas de Firestore. Las secciones marcadas como *actual* describen lo heredado de la Entrega 1 que aún está en el código.
+> **Estado actual:** Hilt ya está aplicado (incluyendo `FirebaseFirestore`), el splash (`HU 0.1`) está hecho (animación Lottie, 5 segundos), la creación de citas (`HU 3.0`) ya guarda en **Cloud Firestore** (colección `appointments`) con pruebas unitarias en **JUnit + Mockito** (`AppointmentViewModelTest`), y se quitó la biometría (el login actual es provisional con un botón `Continuar`). Siguen pendientes el login/registro con Firebase Auth (`HU 1.0`), la migración a Firestore de `HU 2.0`, `HU 4.0` y `HU 5.0` (para luego eliminar Room por completo), pruebas del ViewModel de Auth y las reglas de seguridad de Firestore. Las secciones marcadas como *actual* describen lo heredado de la Entrega 1 que aún está en el código.
 
 ---
 
@@ -94,7 +94,7 @@ Fuente: [`docs/HU_miniproyectoDogApp_Pro2.pdf`](docs/HU_miniproyectoDogApp_Pro2.
 
 ### Modelo de datos
 
-**Objetivo (Firestore):** las citas viven en Cloud Firestore con los mismos campos de la Entrega 1. La forma exacta de la colección y la generación del turno (`#ID`) se definen durante la migración.
+**Objetivo (Firestore):** las citas viven en Cloud Firestore dentro de la colección `appointments`, con ID de documento igual al turno incremental (`"1"`, `"2"`, `"3"`, ...) y los mismos campos de la Entrega 1 (`HU 3.0` ya guarda en esta colección).
 
 | Campo | Tipo | Restricción | Origen (HU) |
 |---|---|---|---|
@@ -158,6 +158,9 @@ Fuente: [`docs/HU_miniproyectoDogApp_Pro2.pdf`](docs/HU_miniproyectoDogApp_Pro2.
 | `com.squareup.retrofit2:retrofit` / `converter-gson` | `2.9.0` | Consumo de la API Dog CEO — se mantiene |
 | `com.airbnb.android:lottie` | `6.7.1` | Animación del perro en el splash (`HU 0.1`), en `res/raw/` |
 | `junit:junit` | `4.13.2` | Pruebas unitarias locales — se mantiene |
+| `org.mockito:mockito-core` | `5.14.2` | Mocks para pruebas unitarias de los ViewModels — incorporado |
+| `org.jetbrains.kotlinx:kotlinx-coroutines-test` | `1.11.0` | Ejecución controlada de corrutinas en tests — incorporado |
+| `androidx.arch.core:core-testing` | `2.2.0` | `InstantTaskExecutorRule` para probar `LiveData` — incorporado |
 | `androidx.test.ext:junit` | `1.3.0` | Extensiones JUnit para instrumentación — se mantiene |
 | `androidx.test.espresso:espresso-core` | `3.7.0` | Pruebas de UI — se mantiene |
 
@@ -170,7 +173,7 @@ Fuente: [`docs/HU_miniproyectoDogApp_Pro2.pdf`](docs/HU_miniproyectoDogApp_Pro2.
 | `com.google.firebase:firebase-firestore` | (BoM) | Persistencia de las citas (`HU 2.0` a `HU 5.0`) |
 | `com.google.gms.google-services` (plugin) | `4.6.0` | Lee `app/google-services.json` |
 
-El archivo `app/google-services.json` ya está agregado al proyecto. Las librerías se declaran en `gradle/libs.versions.toml`; aún falta escribir el código que las usa.
+El archivo `app/google-services.json` ya está agregado al proyecto. `FirebaseFirestore` ya se provee desde `di/Module.kt` y se usa en `HU 3.0` (`saveAppointment`); aún falta completar la migración de `HU 2.0`, `HU 4.0`, `HU 5.0` e implementar `FirebaseAuth` (`HU 1.0`).
 
 ### Dagger Hilt (ya incorporado en el build)
 
@@ -182,13 +185,9 @@ El archivo `app/google-services.json` ya está agregado al proyecto. Las librer�
 
 Se aplica con `DogApp` (`@HiltAndroidApp`), `@AndroidEntryPoint` en `MainActivity` y los Fragments, `@HiltViewModel` en los ViewModels y el módulo `di/Module.kt`.
 
-### Dependencias pendientes de incorporar en la Entrega 2
+### Pruebas unitarias (ya incorporado en el build)
 
-| Librería | Uso |
-|---|---|
-| Mockito (+ `kotlinx-coroutines-test`, `core-testing`) | Pruebas unitarias de los ViewModels |
-
-> Las versiones se fijan en `gradle/libs.versions.toml` al incorporarlas y se actualizan aquí.
+Las dependencias de pruebas (`junit`, `mockito-core`, `kotlinx-coroutines-test` y `androidx.arch.core:core-testing`) están configuradas en `gradle/libs.versions.toml` y `app/build.gradle.kts`, junto con `AppointmentViewModelTest` en `app/src/test/`.
 
 ---
 
@@ -249,7 +248,7 @@ equipoSiete-2/
 │       ├── java/com/example/dogapp/  # Código fuente Kotlin (arquitectura MVVM)
 │       │   ├── DogApp.kt             # Application con `@HiltAndroidApp`
 │       │   ├── data/                 # Room DAO y Database (se elimina al migrar a Firestore)
-│       │   ├── di/                   # Módulo de Hilt (`Module`: Retrofit, `ApiService`, Room temporal)
+│       │   ├── di/                   # Módulo de Hilt (`Module`: Retrofit, `ApiService`, `FirebaseFirestore`, Room temporal)
 │       │   ├── model/                # Modelos y entidades (`Appointment`, `BreedsResponse`, `DogImageResponse`)
 │       │   ├── repository/           # Repositorios de datos (`AppointmentRepository`)
 │       │   ├── utils/                # Utilidades y constantes (`Constants`)

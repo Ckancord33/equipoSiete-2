@@ -88,9 +88,7 @@ class NewAppointmentFragment : Fragment() {
             imageUrl = ""
         )
         binding.btnSaveAppointment.isEnabled = false
-        appointmentViewModel.saveAppointment(appointment) {
-            findNavController().popBackStack()
-        }
+        appointmentViewModel.saveAppointment(appointment)
     }
 
     private fun validarDatos() {
@@ -115,12 +113,36 @@ class NewAppointmentFragment : Fragment() {
         binding.btnSaveAppointment.backgroundTintList =
             ColorStateList.valueOf(ContextCompat.getColor(requireContext(), bgColor))
         binding.btnSaveAppointment.setTextColor(ContextCompat.getColor(requireContext(), textColor))
+        binding.btnSaveAppointment.iconTint =
+            ColorStateList.valueOf(ContextCompat.getColor(requireContext(), textColor))
         binding.btnSaveAppointment.setTypeface(null, if (isEnabled) Typeface.BOLD else Typeface.NORMAL)
     }
 
     private fun observerViewModel() {
         observerListBreeds()
+        observerSaveAppointment()
         observerProgress()
+    }
+
+    private fun observerSaveAppointment() {
+        appointmentViewModel.saveAppointmentState.observe(viewLifecycleOwner) { saved ->
+            when (saved) {
+                true -> {
+                    appointmentViewModel.clearSaveAppointmentState()
+                    findNavController().popBackStack()
+                }
+                false -> {
+                    appointmentViewModel.clearSaveAppointmentState()
+                    actualizarEstadoBotonGuardar(true)
+                    Toast.makeText(
+                        context,
+                        getString(R.string.new_appointment_save_error),
+                        Toast.LENGTH_SHORT
+                    ).show()
+                }
+                null -> Unit
+            }
+        }
     }
 
     private fun observerListBreeds() {
