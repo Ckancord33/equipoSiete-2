@@ -19,7 +19,7 @@ Este repositorio es la **Entrega 2** de DogApp. Parte del proyecto original de l
 
 El proyecto se adapta lo necesario para cumplir la nueva rúbrica, usando **Firebase** (Authentication + Firestore) y **Dagger Hilt**, sin dejar código viejo sin uso (Criterio General del PDF).
 
-> **Estado actual:** Hilt ya está aplicado, el splash (`HU 0.1`) está hecho (animación Lottie, 5 segundos) y se quitó la biometría. La ventana de Login y Registro (`HU 1.0`) ya tiene el diseño de la HU (campos `Email` y `Password`, botón `Login` y texto `Regístrate`); por ahora `Login` lleva al Home sin validar, hasta conectar Firebase Auth. Siguen pendientes la autenticación con Firebase, la migración de las citas a Firestore, las pruebas con Mockito y las reglas de Firestore. Las secciones marcadas como *actual* describen lo heredado de la Entrega 1 que aún está en el código.
+> **Estado actual:** Hilt ya está aplicado, el splash (`HU 0.1`) está hecho (animación Lottie, 5 segundos) y se quitó la biometría. La ventana de Login y Registro (`HU 1.0`) ya tiene el diseño de la HU (campos `Email` y `Password`, botón `Login` y texto `Regístrate`, que se habilitan solo cuando ambos campos están llenos); por ahora `Login` lleva al Home sin validar, hasta conectar Firebase Auth. Siguen pendientes la autenticación con Firebase, la migración de las citas a Firestore, las pruebas con Mockito y las reglas de Firestore. Las secciones marcadas como *actual* describen lo heredado de la Entrega 1 que aún está en el código.
 
 ---
 
