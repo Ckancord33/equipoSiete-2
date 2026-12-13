@@ -7,6 +7,7 @@ import com.example.dogapp.data.AppointmentDao
 import com.example.dogapp.utils.Constants.BASE_URL
 import com.example.dogapp.utils.Constants.NAME_BD
 import com.example.dogapp.webservice.ApiService
+import com.google.firebase.auth.FirebaseAuth
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
@@ -33,6 +34,12 @@ object Module {
     @Provides
     fun provideApiService(retrofit: Retrofit): ApiService {
         return retrofit.create(ApiService::class.java)
+    }
+
+    @Singleton
+    @Provides
+    fun provideFirebaseAuth(): FirebaseAuth {
+        return FirebaseAuth.getInstance()
     }
 
     // Temporal: se elimina al migrar las citas de Room a Firestore.

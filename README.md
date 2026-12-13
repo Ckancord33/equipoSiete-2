@@ -19,7 +19,7 @@ Este repositorio es la **Entrega 2** de DogApp. Parte del proyecto original de l
 
 El proyecto se adapta lo necesario para cumplir la nueva rúbrica, usando **Firebase** (Authentication + Firestore) y **Dagger Hilt**, sin dejar código viejo sin uso (Criterio General del PDF).
 
-> **Estado actual:** Hilt ya está aplicado, el splash (`HU 0.1`) está hecho (animación Lottie, 5 segundos) y se quitó la biometría. La ventana de Login y Registro (`HU 1.0`) ya tiene el diseño de la HU (campos `Email` y `Password`, botón `Login` y texto `Regístrate`, que se habilitan solo cuando ambos campos están llenos); por ahora `Login` lleva al Home sin validar, hasta conectar Firebase Auth. Siguen pendientes la autenticación con Firebase, la migración de las citas a Firestore, las pruebas con Mockito y las reglas de Firestore. Las secciones marcadas como *actual* describen lo heredado de la Entrega 1 que aún está en el código.
+> **Estado actual:** Hilt ya está aplicado, el splash (`HU 0.1`) está hecho (animación Lottie, 5 segundos) y se quitó la biometría. La ventana de Login y Registro (`HU 1.0`) ya tiene el diseño de la HU (campos `Email` y `Password`, botón `Login` y texto `Regístrate`, que se habilitan solo cuando ambos campos están llenos); ya existen `AuthRepository` y `LoginViewModel` con Firebase Authentication, pero la pantalla aún no los usa: por ahora `Login` lleva al Home sin validar. Siguen pendientes conectar la pantalla con Firebase Auth, la migración de las citas a Firestore, las pruebas con Mockito y las reglas de Firestore. Las secciones marcadas como *actual* describen lo heredado de la Entrega 1 que aún está en el código.
 
 ---
 
@@ -170,7 +170,7 @@ Fuente: [`docs/HU_miniproyectoDogApp_Pro2.pdf`](docs/HU_miniproyectoDogApp_Pro2.
 | `com.google.firebase:firebase-firestore` | (BoM) | Persistencia de las citas (`HU 2.0` a `HU 5.0`) |
 | `com.google.gms.google-services` (plugin) | `4.6.0` | Lee `app/google-services.json` |
 
-El archivo `app/google-services.json` ya está agregado al proyecto. Las librerías se declaran en `gradle/libs.versions.toml`; aún falta escribir el código que las usa.
+El archivo `app/google-services.json` ya está agregado al proyecto. Las librerías se declaran en `gradle/libs.versions.toml`. `FirebaseAuth` se provee con Hilt en `di/Module.kt` y lo usa `AuthRepository` (login y registro con listeners `addOnCompleteListener`); Firestore aún no se usa.
 
 ### Dagger Hilt (ya incorporado en el build)
 
@@ -249,16 +249,16 @@ equipoSiete-2/
 │       ├── java/com/example/dogapp/  # Código fuente Kotlin (arquitectura MVVM)
 │       │   ├── DogApp.kt             # Application con `@HiltAndroidApp`
 │       │   ├── data/                 # Room DAO y Database (se elimina al migrar a Firestore)
-│       │   ├── di/                   # Módulo de Hilt (`Module`: Retrofit, `ApiService`, Room temporal)
+│       │   ├── di/                   # Módulo de Hilt (`Module`: Retrofit, `ApiService`, `FirebaseAuth`, Room temporal)
 │       │   ├── model/                # Modelos y entidades (`Appointment`, `BreedsResponse`, `DogImageResponse`)
-│       │   ├── repository/           # Repositorios de datos (`AppointmentRepository`)
+│       │   ├── repository/           # Repositorios de datos (`AppointmentRepository`, `AuthRepository`)
 │       │   ├── utils/                # Utilidades y constantes (`Constants`)
 │       │   ├── view/                 # Capa de interfaz de usuario
 │       │   │   ├── adapter/          # Adaptadores de RecyclerView (`AppointmentAdapter`)
 │       │   │   ├── fragment/         # Fragments de navegación (`SplashFragment`, `LoginFragment`, `HomeFragment`, `NewAppointmentFragment`, `DetailFragment`, `EditAppointmentFragment`)
 │       │   │   ├── viewholder/       # ViewHolders de RecyclerView (`AppointmentViewHolder`)
 │       │   │   └── MainActivity.kt   # Activity principal (aloja el NavHostFragment)
-│       │   ├── viewmodel/            # ViewModels (MVVM, `AppointmentViewModel`)
+│       │   ├── viewmodel/            # ViewModels (MVVM, `AppointmentViewModel`, `LoginViewModel`)
 │       │   └── webservice/           # Interfaz Retrofit (`ApiService`)
 │       └── res/                      # Recursos (layouts, drawables, color, font, mipmaps, navigation, raw, values, xml)
 │           ├── color/                # Selectores de color por estado (bordes y textos del login)
