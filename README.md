@@ -213,7 +213,7 @@ Se aplica con `DogApp` (`@HiltAndroidApp`), `@AndroidEntryPoint` en `MainActivit
 La app necesita un proyecto de Firebase propio. Si se usa uno distinto al actual (por ejemplo, otra cuenta):
 
 1. Registrar una app Android con el nombre de paquete **`com.example.dogapp`** (debe coincidir con el `applicationId`; si no, el build falla con `No matching client found for package name`).
-2. En **Authentication → Sign-in method**, habilitar **Correo electrónico/contraseña**.
+2. En **Authentication → Sign-in method**, habilitar **Correo electrónico/contraseña**. Firebase exige contraseñas de al menos 6 caracteres y el campo `Password` admite máximo 6 dígitos, así que para registrarse la contraseña debe tener **exactamente 6 dígitos**; con menos, la app muestra `Error en el registro`.
 3. En **Firestore Database**, crear la base de datos y publicar las reglas de seguridad. Durante el desarrollo se usa el modo de prueba; antes de la sustentación deben exigir sesión iniciada (`request.auth != null`).
 4. Descargar `google-services.json` y reemplazar el de `app/`. Luego sincronizar Gradle (y *Clean Project*).
 

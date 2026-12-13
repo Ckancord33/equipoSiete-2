@@ -414,7 +414,7 @@ class DialogoPersonalizado {
 - Libraries seen in class: navigation-fragment-ktx / navigation-ui-ktx, cardview, recyclerview, kotlinx-coroutines-android, lifecycle-viewmodel-ktx, lifecycle-livedata-ktx, activity-ktx, fragment-ktx, room-runtime / room-ktx / room-compiler (KSP), retrofit + converter-gson, glide.
 - Testing seen in class: JUnit 4, Mockito (`mockito-core`, `mockito-inline`), `kotlinx-coroutines-test`, `core-testing` (`InstantTaskExecutorRule`), Jacoco.
 - In **this** repo, declare versions through `gradle/libs.versions.toml` (the class repos hardcode them; keep the catalog here).
-- Entrega 2 adds: Firebase (Authentication + Firestore, via the Firebase BoM and the `google-services` plugin), Dagger Hilt (+ its Gradle plugin and compiler) and Mockito for tests. Remove the Room, biometric and Lottie dependencies once nothing uses them.
+- Entrega 2 adds: Firebase (Authentication + Firestore, via the Firebase BoM and the `google-services` plugin), Dagger Hilt (+ its Gradle plugin and compiler) and Mockito + `core-testing` for tests. Remove the Room dependencies once the appointments live in Firestore (biometric is already gone; Lottie stays because the splash uses it).
 
 ---
 
@@ -486,6 +486,7 @@ object Module {
 - Authentication: `createUserWithEmailAndPassword(...)` and `signInWithEmailAndPassword(...)` with `addOnCompleteListener`. Registration distinguishes `FirebaseAuthUserCollisionException` (user already exists) from other errors.
 - Firestore: `collection("...").document(id).set(...)`, `.get().addOnSuccessListener { ... }`, plus update and delete on the document.
 - The class repo reports results to the ViewModel with a callback (`userResponse: (UserResponse) -> Unit`) and the ViewModel puts them in `LiveData`. Using `suspend` + `.await()` instead needs `kotlinx-coroutines-play-services`, which was not taught: pick one approach and use it consistently.
+- **Decision for this repo:** listeners with a callback from the Repository to the ViewModel, as in the class repo (see `AuthRepository.loginUser(email, password, isLoginSuccess: (Boolean) -> Unit)`). The ViewModel turns the callback result into `LiveData`; the Fragment never passes callbacks to the ViewModel. Use the same approach for Firestore.
 - Wire the instances through Hilt:
 
 ```kotlin
@@ -494,7 +495,7 @@ object Module {
 ```
 
 ### 7.3 Unit tests (from `InventoryViewModelTest`)
-- Libraries: JUnit 4, `mockito-core` + `mockito-inline`, `kotlinx-coroutines-test`, `androidx.arch.core:core-testing`.
+- Libraries: JUnit 4, `mockito-core` + `mockito-inline`, `kotlinx-coroutines-test`, `androidx.arch.core:core-testing`. In this repo `mockito-core` 5 already includes the inline mock maker (needed to mock final Kotlin classes), so `mockito-inline` is not added; add `kotlinx-coroutines-test` only when a tested ViewModel uses coroutines.
 - Template:
 
 ```kotlin
@@ -525,6 +526,7 @@ class AppointmentViewModelTest {
 }
 ```
 - Name tests with backticks (`` `test método xxx` ``), structure them with `// given`, `// when`, `// then`, and use `verify(repository).method(...)` for methods that only delegate.
+- **Callback-based Repositories** (see `LoginViewModelTest`): call the ViewModel method, capture the callback with `verify(repository).loginUser(eqValue(email), eqValue(password), captureCallback(captor))`, invoke it with `true` / `false` to simulate Firebase, then assert the `LiveData`. Mockito matchers return `null`, which Kotlin non-null parameters reject, so the small helpers `eqValue` and `captureCallback` register the matcher and return a real value.
 - Rubric: at least 50% of each ViewModel's methods must be tested.
 
 ### 7.4 Rules that stay the same
