@@ -80,14 +80,8 @@ class DetailFragment : Fragment() {
             .setMessage(getString(R.string.detail_delete_dialog_message))
             .setPositiveButton(getString(R.string.detail_delete_dialog_confirm)) { dialog, _ ->
                 appointment?.let { currentAppointment ->
-                    appointmentViewModel.deleteAppointment(currentAppointment) {
-                        Toast.makeText(
-                            context,
-                            getString(R.string.detail_delete_success),
-                            Toast.LENGTH_SHORT
-                        ).show()
-                        findNavController().popBackStack()
-                    }
+                    binding.fabDeleteAppointment.isEnabled = false
+                    appointmentViewModel.deleteAppointment(currentAppointment)
                 }
                 dialog.dismiss()
             }
@@ -106,7 +100,50 @@ class DetailFragment : Fragment() {
     }
 
     private fun observerViewModel() {
+        observerAppointmentDetail()
+        observerDeleteAppointment()
         observerProgress()
+    }
+
+    private fun observerAppointmentDetail() {
+        appointment?.let { current ->
+            if (current.id > 0) {
+                appointmentViewModel.getAppointmentById(current.id)
+            }
+        }
+        appointmentViewModel.appointmentDetail.observe(viewLifecycleOwner) { detail ->
+            if (detail != null) {
+                appointment = detail
+                binding.contentToolbar.tvToolbarTitle.text = detail.petName
+                cargarDetalleCita()
+            }
+        }
+    }
+
+    private fun observerDeleteAppointment() {
+        appointmentViewModel.deleteAppointmentState.observe(viewLifecycleOwner) { deleted ->
+            when (deleted) {
+                true -> {
+                    appointmentViewModel.clearDeleteAppointmentState()
+                    Toast.makeText(
+                        context,
+                        getString(R.string.detail_delete_success),
+                        Toast.LENGTH_SHORT
+                    ).show()
+                    findNavController().popBackStack()
+                }
+                false -> {
+                    appointmentViewModel.clearDeleteAppointmentState()
+                    binding.fabDeleteAppointment.isEnabled = true
+                    Toast.makeText(
+                        context,
+                        getString(R.string.detail_delete_error),
+                        Toast.LENGTH_SHORT
+                    ).show()
+                }
+                null -> Unit
+            }
+        }
     }
 
     private fun observerProgress() {

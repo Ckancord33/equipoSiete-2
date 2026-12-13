@@ -52,15 +52,53 @@ class AppointmentRepository @Inject constructor(
         }
     }
 
-    suspend fun deleteAppointment(appointment: Appointment) {
-        withContext(Dispatchers.IO) {
-            appointmentDao.deleteAppointment(appointment)
+    suspend fun getAppointmentById(id: Int): Appointment? {
+        return suspendCoroutine { continuation ->
+            firestore.collection(COLLECTION_APPOINTMENTS)
+                .document(id.toString())
+                .get()
+                .addOnSuccessListener { document ->
+                    val appointment = if (document.exists()) {
+                        document.toObject(Appointment::class.java)
+                    } else {
+                        null
+                    }
+                    continuation.resume(appointment)
+                }
+                .addOnFailureListener { e ->
+                    Log.e("AppointmentRepository", "Error al obtener la cita desde Firestore", e)
+                    continuation.resume(null)
+                }
         }
     }
 
-    suspend fun updateAppointment(appointment: Appointment) {
-        withContext(Dispatchers.IO) {
-            appointmentDao.updateAppointment(appointment)
+    suspend fun deleteAppointment(appointment: Appointment): Boolean {
+        return suspendCoroutine { continuation ->
+            firestore.collection(COLLECTION_APPOINTMENTS)
+                .document(appointment.id.toString())
+                .delete()
+                .addOnSuccessListener {
+                    continuation.resume(true)
+                }
+                .addOnFailureListener { e ->
+                    Log.e("AppointmentRepository", "Error al eliminar la cita en Firestore", e)
+                    continuation.resume(false)
+                }
+        }
+    }
+
+    suspend fun updateAppointment(appointment: Appointment): Boolean {
+        return suspendCoroutine { continuation ->
+            firestore.collection(COLLECTION_APPOINTMENTS)
+                .document(appointment.id.toString())
+                .set(appointment)
+                .addOnSuccessListener {
+                    continuation.resume(true)
+                }
+                .addOnFailureListener { e ->
+                    Log.e("AppointmentRepository", "Error al actualizar la cita en Firestore", e)
+                    continuation.resume(false)
+                }
         }
     }
 

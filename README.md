@@ -19,7 +19,7 @@ Este repositorio es la **Entrega 2** de DogApp. Parte del proyecto original de l
 
 El proyecto se adapta lo necesario para cumplir la nueva rúbrica, usando **Firebase** (Authentication + Firestore) y **Dagger Hilt**, sin dejar código viejo sin uso (Criterio General del PDF).
 
-> **Estado actual:** Hilt ya está aplicado (incluyendo `FirebaseFirestore`), el splash (`HU 0.1`) está hecho (animación Lottie, 5 segundos), la creación de citas (`HU 3.0`) ya guarda en **Cloud Firestore** (colección `appointments`) con pruebas unitarias en **JUnit + Mockito** (`AppointmentViewModelTest`), y se quitó la biometría (el login actual es provisional con un botón `Continuar`). Siguen pendientes el login/registro con Firebase Auth (`HU 1.0`), la migración a Firestore de `HU 2.0`, `HU 4.0` y `HU 5.0` (para luego eliminar Room por completo), pruebas del ViewModel de Auth y las reglas de seguridad de Firestore. Las secciones marcadas como *actual* describen lo heredado de la Entrega 1 que aún está en el código.
+> **Estado actual:** Hilt ya está aplicado (incluyendo `FirebaseFirestore`), el splash (`HU 0.1`) está hecho (animación Lottie, 5 segundos), la creación (`HU 3.0`), el detalle/eliminación (`HU 4.0`) y la edición de citas (`HU 5.0`) ya operan contra **Cloud Firestore** (colección `appointments`) con pruebas unitarias en **JUnit + Mockito** (`AppointmentViewModelTest`, 100 % de los métodos de `AppointmentViewModel`), y se quitó la biometría (el login actual es provisional con un botón `Continuar`). Siguen pendientes el login/registro con Firebase Auth (`HU 1.0`), la migración a Firestore del listado en Home (`HU 2.0`, para luego eliminar Room por completo), pruebas del ViewModel de Auth y las reglas de seguridad de Firestore. Las secciones marcadas como *actual* describen lo heredado de la Entrega 1 que aún está en el código.
 
 ---
 
@@ -94,7 +94,7 @@ Fuente: [`docs/HU_miniproyectoDogApp_Pro2.pdf`](docs/HU_miniproyectoDogApp_Pro2.
 
 ### Modelo de datos
 
-**Objetivo (Firestore):** las citas viven en Cloud Firestore dentro de la colección `appointments`, con ID de documento igual al turno incremental (`"1"`, `"2"`, `"3"`, ...) y los mismos campos de la Entrega 1 (`HU 3.0` ya guarda en esta colección).
+**Objetivo (Firestore):** las citas viven en Cloud Firestore dentro de la colección `appointments`, con ID de documento igual al turno incremental (`"1"`, `"2"`, `"3"`, ...) y los mismos campos de la Entrega 1 (`HU 3.0`, `HU 4.0` y `HU 5.0` ya usan esta colección).
 
 | Campo | Tipo | Restricción | Origen (HU) |
 |---|---|---|---|
@@ -173,7 +173,7 @@ Fuente: [`docs/HU_miniproyectoDogApp_Pro2.pdf`](docs/HU_miniproyectoDogApp_Pro2.
 | `com.google.firebase:firebase-firestore` | (BoM) | Persistencia de las citas (`HU 2.0` a `HU 5.0`) |
 | `com.google.gms.google-services` (plugin) | `4.6.0` | Lee `app/google-services.json` |
 
-El archivo `app/google-services.json` ya está agregado al proyecto. `FirebaseFirestore` ya se provee desde `di/Module.kt` y se usa en `HU 3.0` (`saveAppointment`); aún falta completar la migración de `HU 2.0`, `HU 4.0`, `HU 5.0` e implementar `FirebaseAuth` (`HU 1.0`).
+El archivo `app/google-services.json` ya está agregado al proyecto. `FirebaseFirestore` ya se provee desde `di/Module.kt` y se usa en `HU 3.0` (`saveAppointment`), `HU 4.0` (`getAppointmentById`, `deleteAppointment`) y `HU 5.0` (`updateAppointment`); aún falta migrar `HU 2.0` (`getListAppointment`) e implementar `FirebaseAuth` (`HU 1.0`).
 
 ### Dagger Hilt (ya incorporado en el build)
 
