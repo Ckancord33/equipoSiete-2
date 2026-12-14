@@ -10,6 +10,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import javax.inject.Inject
 import kotlin.coroutines.resume
+import kotlin.coroutines.resumeWithException
 import kotlin.coroutines.suspendCoroutine
 
 class AppointmentRepository @Inject constructor(
@@ -45,8 +46,21 @@ class AppointmentRepository @Inject constructor(
     }
 
     suspend fun getListAppointment(): MutableList<Appointment> {
-        // TODO (HU 2.0): obtener la lista de citas desde Cloud Firestore.
-        return mutableListOf()
+        return suspendCoroutine { continuation ->
+            firestore.collection(COLLECTION_APPOINTMENTS)
+                .orderBy("id", Query.Direction.ASCENDING)
+                .get()
+                .addOnSuccessListener { snapshot ->
+                    val list = snapshot.documents
+                        .mapNotNull { document -> document.toObject(Appointment::class.java) }
+                        .toMutableList()
+                    continuation.resume(list)
+                }
+                .addOnFailureListener { e ->
+                    Log.e("AppointmentRepository", "Error al obtener la lista de citas desde Firestore", e)
+                    continuation.resumeWithException(e)
+                }
+        }
     }
 
     suspend fun getAppointmentById(id: Int): Appointment? {
