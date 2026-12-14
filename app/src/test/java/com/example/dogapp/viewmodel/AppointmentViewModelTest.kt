@@ -160,6 +160,34 @@ class AppointmentViewModelTest {
     }
 
     @Test
+    fun `test método getListAppointment fallido`() = runBlocking {
+        // given
+        `when`(appointmentRepository.getListAppointment()).thenThrow(RuntimeException("Firestore error"))
+
+        // when
+        viewModel.getListAppointment()
+
+        // then
+        verify(appointmentRepository).getListAppointment()
+        assertEquals(true, viewModel.listAppointmentError.value)
+        assertFalse(viewModel.progresState.value ?: true)
+    }
+
+    @Test
+    fun `test método clearListAppointmentError`() = runBlocking {
+        // given
+        `when`(appointmentRepository.getListAppointment()).thenThrow(RuntimeException("Firestore error"))
+        viewModel.getListAppointment()
+        assertTrue(viewModel.listAppointmentError.value == true)
+
+        // when
+        viewModel.clearListAppointmentError()
+
+        // then
+        assertNull(viewModel.listAppointmentError.value)
+    }
+
+    @Test
     fun `test método getAppointmentById`() = runBlocking {
         // given
         val appointment = Appointment(

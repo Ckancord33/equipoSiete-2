@@ -1,10 +1,10 @@
 package com.example.dogapp.view.fragment
 
-import dagger.hilt.android.AndroidEntryPoint
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import android.widget.Toast
 import androidx.core.view.isVisible
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
@@ -13,6 +13,7 @@ import com.example.dogapp.R
 import com.example.dogapp.databinding.FragmentHomeBinding
 import com.example.dogapp.view.adapter.AppointmentAdapter
 import com.example.dogapp.viewmodel.AppointmentViewModel
+import dagger.hilt.android.AndroidEntryPoint
 
 @AndroidEntryPoint
 class HomeFragment : Fragment() {
@@ -43,6 +44,7 @@ class HomeFragment : Fragment() {
 
     private fun observerViewModel() {
         observerListAppointment()
+        observerListAppointmentError()
         observerProgress()
     }
 
@@ -53,6 +55,19 @@ class HomeFragment : Fragment() {
             val adapter = AppointmentAdapter(listAppointment, findNavController())
             recycler.adapter = adapter
             adapter.notifyDataSetChanged()
+        }
+    }
+
+    private fun observerListAppointmentError() {
+        appointmentViewModel.listAppointmentError.observe(viewLifecycleOwner) { hasError ->
+            if (hasError == true) {
+                appointmentViewModel.clearListAppointmentError()
+                Toast.makeText(
+                    context,
+                    getString(R.string.home_load_error),
+                    Toast.LENGTH_SHORT
+                ).show()
+            }
         }
     }
 

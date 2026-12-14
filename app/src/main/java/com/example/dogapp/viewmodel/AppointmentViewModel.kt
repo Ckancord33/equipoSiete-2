@@ -19,6 +19,9 @@ class AppointmentViewModel @Inject constructor(
     private val _listAppointment = MutableLiveData<MutableList<Appointment>>()
     val listAppointment: LiveData<MutableList<Appointment>> get() = _listAppointment
 
+    private val _listAppointmentError = MutableLiveData<Boolean?>()
+    val listAppointmentError: LiveData<Boolean?> get() = _listAppointmentError
+
     private val _listBreeds = MutableLiveData<MutableList<String>>()
     val listBreeds: LiveData<MutableList<String>> get() = _listBreeds
 
@@ -65,9 +68,15 @@ class AppointmentViewModel @Inject constructor(
                 _listAppointment.value = appointmentRepository.getListAppointment()
                 _progresState.value = false
             } catch (e: Exception) {
+                Log.e("AppointmentViewModel", "Error al obtener la lista de citas", e)
                 _progresState.value = false
+                _listAppointmentError.value = true
             }
         }
+    }
+
+    fun clearListAppointmentError() {
+        _listAppointmentError.value = null
     }
 
     fun getBreeds() {

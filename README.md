@@ -3,7 +3,7 @@
 Aplicación móvil nativa Android para la gestión de citas veterinarias, desarrollada para el **Miniproyecto 2 (Sprint 1, Versión 2.0)** de la asignatura *Desarrollo de Aplicaciones para Dispositivos Móviles* — Universidad del Valle (Escuela de Ingeniería de Sistemas y Computación, Sede Cali).
 
 [![License](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
-[![Status](https://img.shields.io/badge/status-En%20Migraci%C3%B3n-orange.svg)]()
+[![Status](https://img.shields.io/badge/status-Completado-brightgreen.svg)]()
 [![Platform](https://img.shields.io/badge/platform-Android%20(minSdk%2024%20%7C%20targetSdk%2037)-green.svg)]()
 [![Entrega](https://img.shields.io/badge/entrega-2%20(Miniproyecto%202)-purple.svg)]()
 
@@ -19,7 +19,7 @@ Este repositorio es la **Entrega 2** de DogApp. Parte del proyecto original de l
 
 El proyecto se adapta lo necesario para cumplir la nueva rúbrica, usando **Firebase** (Authentication + Firestore) y **Dagger Hilt**, sin dejar código viejo sin uso (Criterio General del PDF).
 
-> **Estado actual:** Hilt ya está aplicado (incluyendo `FirebaseAuth` y `FirebaseFirestore`), el splash (`HU 0.1`) está hecho (animación Lottie, 5 segundos), el Login y Registro (`HU 1.0`) funciona con Firebase Authentication (`LoginFragment` → `LoginViewModel` → `AuthRepository`), y la creación (`HU 3.0`), el detalle/eliminación (`HU 4.0`) y la edición de citas (`HU 5.0`) ya operan contra **Cloud Firestore** (colección `appointments`). Tanto `LoginViewModel` (`LoginViewModelTest`, 100 %) como `AppointmentViewModel` (`AppointmentViewModelTest`, 100 %) cuentan con pruebas unitarias en **JUnit + Mockito**. Siguen pendientes la migración a Firestore del listado en Home (`HU 2.0`, para luego eliminar Room por completo) y las reglas de seguridad de Firestore. Las secciones marcadas como *actual* describen lo heredado de la Entrega 1 que aún está en el código.
+> **Estado actual:** Migración de la **Entrega 2 completada**. Dagger Hilt está aplicado en toda la app (incluyendo `FirebaseAuth`, `FirebaseFirestore` y `Retrofit`), Room y todo el código obsoleto de la Entrega 1 fueron eliminados, el splash (`HU 0.1`) está hecho (animación Lottie, 5 segundos), el Login y Registro (`HU 1.0`) funciona con Firebase Authentication (`LoginFragment` → `LoginViewModel` → `AuthRepository`), y el ciclo completo de citas (`HU 2.0` listado en Home, `HU 3.0` creación, `HU 4.0` detalle/eliminación y `HU 5.0` edición) opera contra **Cloud Firestore** (colección `appointments`). Tanto `LoginViewModel` (`LoginViewModelTest`, 100 %) como `AppointmentViewModel` (`AppointmentViewModelTest`, 100 %) cuentan con pruebas unitarias en **JUnit + Mockito**. Antes de la sustentación solo resta verificar en Firebase Console que las reglas de seguridad de Firestore exijan sesión iniciada (`request.auth != null`).
 
 ---
 
@@ -94,7 +94,7 @@ Fuente: [`docs/HU_miniproyectoDogApp_Pro2.pdf`](docs/HU_miniproyectoDogApp_Pro2.
 
 ### Modelo de datos
 
-**Objetivo (Firestore):** las citas viven en Cloud Firestore dentro de la colección `appointments`, con ID de documento igual al turno incremental (`"1"`, `"2"`, `"3"`, ...) y los mismos campos de la Entrega 1 (`HU 3.0`, `HU 4.0` y `HU 5.0` ya usan esta colección).
+**Cloud Firestore:** las citas viven en Cloud Firestore dentro de la colección `appointments`, con ID de documento igual al turno incremental (`"1"`, `"2"`, `"3"`, ...) y los mismos campos de la Entrega 1 (`HU 2.0` a `HU 5.0` operan sobre esta colección).
 
 | Campo | Tipo | Restricción | Origen (HU) |
 |---|---|---|---|
@@ -106,8 +106,6 @@ Fuente: [`docs/HU_miniproyectoDogApp_Pro2.pdf`](docs/HU_miniproyectoDogApp_Pro2.
 | `imageUrl` | `String` | Obligatorio | Imagen de la raza para `HU 2.0` y `HU 4.0` |
 
 > Los límites de longitud y el formato numérico se validan en la UI. `phone` se guarda como texto para conservar ceros iniciales.
-
-**Actual (heredado de la Entrega 1):** base local Room `app_data.db` con la tabla `Appointment`. Se elimina al completar la migración a Firestore.
 
 ---
 
@@ -138,9 +136,9 @@ Fuente: [`docs/HU_miniproyectoDogApp_Pro2.pdf`](docs/HU_miniproyectoDogApp_Pro2.
 | `minSdk` | `24` (Android 7.0) | `app/build.gradle.kts` |
 | App Version | `1.0` (`versionCode = 1`) | `app/build.gradle.kts` |
 | Data Binding | Habilitado (`dataBinding = true`) | `app/build.gradle.kts` |
-| KSP (Kotlin Symbol Processing) | `2.3.14` | `gradle/libs.versions.toml` (compilador de Room) |
+| KSP (Kotlin Symbol Processing) | `2.3.14` | `gradle/libs.versions.toml` (compilador de Dagger Hilt) |
 
-### Dependencias configuradas actualmente (`libs.versions.toml`, heredadas de la Entrega 1)
+### Dependencias configuradas actualmente (`libs.versions.toml`)
 
 | Librería | Versión | Uso / Estado en la Entrega 2 |
 |---|---|---|
@@ -149,7 +147,6 @@ Fuente: [`docs/HU_miniproyectoDogApp_Pro2.pdf`](docs/HU_miniproyectoDogApp_Pro2.
 | `com.google.android.material:material` | `1.14.0` | Material Design — se mantiene |
 | `androidx.activity:activity-ktx` | `1.13.0` | Edge-to-Edge y Activities en Kotlin — se mantiene |
 | `androidx.constraintlayout:constraintlayout` | `2.2.2` | Layouts responsivos — se mantiene |
-| `androidx.room:room-runtime` / `room-ktx` / `room-compiler` (KSP) | `2.8.5` | Base de datos local — **se elimina** (reemplazada por Firestore) |
 | `org.jetbrains.kotlinx:kotlinx-coroutines-android` | `1.11.0` | Corrutinas en el Repository — se mantiene |
 | `androidx.navigation:navigation-fragment-ktx` / `navigation-ui-ktx` | `2.10.2` | Navigation Component (`nav_graph.xml`) — se mantiene |
 | `androidx.lifecycle:lifecycle-viewmodel-ktx` / `lifecycle-livedata-ktx` | `2.11.1` | ViewModels y `LiveData` — se mantiene |
@@ -173,7 +170,7 @@ Fuente: [`docs/HU_miniproyectoDogApp_Pro2.pdf`](docs/HU_miniproyectoDogApp_Pro2.
 | `com.google.firebase:firebase-firestore` | (BoM) | Persistencia de las citas (`HU 2.0` a `HU 5.0`) |
 | `com.google.gms.google-services` (plugin) | `4.6.0` | Lee `app/google-services.json` |
 
-El archivo `app/google-services.json` ya está agregado al proyecto. `FirebaseAuth` y `FirebaseFirestore` se proveen con Hilt en `di/Module.kt`: `FirebaseAuth` lo usa `AuthRepository` (`HU 1.0`, login y registro con listeners `addOnCompleteListener`) y `FirebaseFirestore` lo usa `AppointmentRepository` en `HU 3.0` (`saveAppointment`), `HU 4.0` (`getAppointmentById`, `deleteAppointment`) y `HU 5.0` (`updateAppointment`); solo falta migrar `HU 2.0` (`getListAppointment`).
+El archivo `app/google-services.json` ya está agregado al proyecto. `FirebaseAuth` y `FirebaseFirestore` se proveen con Hilt en `di/Module.kt`: `FirebaseAuth` lo usa `AuthRepository` (`HU 1.0`, login y registro con listeners `addOnCompleteListener`) y `FirebaseFirestore` lo usa `AppointmentRepository` en `HU 2.0` (`getListAppointment`), `HU 3.0` (`saveAppointment`), `HU 4.0` (`getAppointmentById`, `deleteAppointment`) y `HU 5.0` (`updateAppointment`).
 
 ### Dagger Hilt (ya incorporado en el build)
 
@@ -194,7 +191,7 @@ Se aplica con `DogApp` (`@HiltAndroidApp`), `@AndroidEntryPoint` en `MainActivit
 | `androidx.arch.core:core-testing` | `2.2.0` | `InstantTaskExecutorRule` para que `LiveData` funcione en pruebas locales |
 
 - `LoginViewModelTest` (en `app/src/test/`): cubre `loginUser` y `registerUser` (100 % de los métodos de `LoginViewModel`).
-- `AppointmentViewModelTest` (en `app/src/test/`): cubre `saveAppointment`, `clearSaveAppointmentState`, `getListAppointment`, `getAppointmentById`, `deleteAppointment`, `clearDeleteAppointmentState`, `updateAppointment`, `clearUpdateAppointmentState` y `getBreeds` (100 % de los métodos de `AppointmentViewModel`).
+- `AppointmentViewModelTest` (en `app/src/test/`): cubre `saveAppointment`, `clearSaveAppointmentState`, `getListAppointment`, `clearListAppointmentError`, `getAppointmentById`, `deleteAppointment`, `clearDeleteAppointmentState`, `updateAppointment`, `clearUpdateAppointmentState` y `getBreeds` (100 % de los métodos de `AppointmentViewModel`).
 
 ---
 
@@ -244,7 +241,7 @@ En Windows (PowerShell):
 
 ---
 
-## Estructura del repositorio (actual)
+## Estructura del repositorio
 
 ```text
 equipoSiete-2/
@@ -255,8 +252,7 @@ equipoSiete-2/
 │       ├── AndroidManifest.xml       # Manifiesto de la aplicación
 │       ├── java/com/example/dogapp/  # Código fuente Kotlin (arquitectura MVVM)
 │       │   ├── DogApp.kt             # Application con `@HiltAndroidApp`
-│       │   ├── data/                 # Room DAO y Database (se elimina al migrar a Firestore)
-│       │   ├── di/                   # Módulo de Hilt (`Module`: Retrofit, `ApiService`, `FirebaseAuth`, `FirebaseFirestore`, Room temporal)
+│       │   ├── di/                   # Módulo de Hilt (`Module`: Retrofit, `ApiService`, `FirebaseAuth`, `FirebaseFirestore`)
 │       │   ├── model/                # Modelos y entidades (`Appointment`, `BreedsResponse`, `DogImageResponse`)
 │       │   ├── repository/           # Repositorios de datos (`AppointmentRepository`, `AuthRepository`)
 │       │   ├── utils/                # Utilidades y constantes (`Constants`)
@@ -285,8 +281,6 @@ equipoSiete-2/
 ├── LICENSE                           # Licencia MIT
 └── README.md                         # Documentación principal
 ```
-
-> La estructura se actualizará conforme avance la migración (por ejemplo, paquete `di/` de Hilt y eliminación de `data/`).
 
 ---
 

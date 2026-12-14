@@ -8,6 +8,7 @@
     <string name="home_add_appointment_description">Agregar nueva cita</string>
     <string name="home_pet_photo_description">Foto de la mascota</string>
     <string name="home_turn_format"># %1$d</string>
+    <string name="home_load_error">Error al cargar las citas</string>
 
     <!-- Splash (HU 0.1) -->
     <string name="splash_title">DogApp</string>
