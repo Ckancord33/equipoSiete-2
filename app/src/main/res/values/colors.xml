@@ -23,4 +23,7 @@
     <!-- Login (HU 1.0) -->
     <color name="login_input_background">#FF1E2428</color>
     <color name="login_input_stroke">#FF15191C</color>
+
+    <!-- Placeholders -->
+    <color name="dog_placeholder_tan">#FFD4A373</color>
 </resources>

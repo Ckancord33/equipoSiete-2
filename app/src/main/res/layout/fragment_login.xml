@@ -93,6 +93,7 @@
                     android:id="@+id/etPassword"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
+                    android:digits="0123456789"
                     android:inputType="numberPassword"
                     android:maxLength="6"
                     android:maxLines="1"
