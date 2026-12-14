@@ -19,7 +19,7 @@ Este repositorio es la **Entrega 2** de DogApp. Parte del proyecto original de l
 
 El proyecto se adapta lo necesario para cumplir la nueva rúbrica, usando **Firebase** (Authentication + Firestore) y **Dagger Hilt**, sin dejar código viejo sin uso (Criterio General del PDF).
 
-> **Estado actual:** Hilt ya está aplicado (incluyendo `FirebaseAuth` y `FirebaseFirestore`), el splash (`HU 0.1`) está hecho (animación Lottie, 5 segundos), el Login y Registro (`HU 1.0`) funciona con Firebase Authentication (`LoginFragment` → `LoginViewModel` → `AuthRepository`), y la creación (`HU 3.0`), el detalle/eliminación (`HU 4.0`) y la edición de citas (`HU 5.0`) ya operan contra **Cloud Firestore** (colección `appointments`). Tanto `LoginViewModel` (`LoginViewModelTest`, 100 %) como `AppointmentViewModel` (`AppointmentViewModelTest`, 100 %) cuentan con pruebas unitarias en **JUnit + Mockito**. Siguen pendientes la migración a Firestore del listado en Home (`HU 2.0`, para luego eliminar Room por completo) y las reglas de seguridad de Firestore. Las secciones marcadas como *actual* describen lo heredado de la Entrega 1 que aún está en el código.
+> **Estado actual:** Hilt ya está aplicado (incluyendo `FirebaseAuth` y `FirebaseFirestore`), Room fue eliminado del proyecto, el splash (`HU 0.1`) está hecho (animación Lottie, 5 segundos), el Login y Registro (`HU 1.0`) funciona con Firebase Authentication (`LoginFragment` → `LoginViewModel` → `AuthRepository`), y la creación (`HU 3.0`), el detalle/eliminación (`HU 4.0`) y la edición de citas (`HU 5.0`) ya operan contra **Cloud Firestore** (colección `appointments`). Tanto `LoginViewModel` (`LoginViewModelTest`, 100 %) como `AppointmentViewModel` (`AppointmentViewModelTest`, 100 %) cuentan con pruebas unitarias en **JUnit + Mockito**. Siguen pendientes la consulta a Firestore del listado en Home (`HU 2.0`) y las reglas de seguridad de Firestore.
 
 ---
 
@@ -107,8 +107,6 @@ Fuente: [`docs/HU_miniproyectoDogApp_Pro2.pdf`](docs/HU_miniproyectoDogApp_Pro2.
 
 > Los límites de longitud y el formato numérico se validan en la UI. `phone` se guarda como texto para conservar ceros iniciales.
 
-**Actual (heredado de la Entrega 1):** base local Room `app_data.db` con la tabla `Appointment`. Se elimina al completar la migración a Firestore.
-
 ---
 
 ## Rúbrica de evaluación (Miniproyecto 2)
@@ -138,9 +136,9 @@ Fuente: [`docs/HU_miniproyectoDogApp_Pro2.pdf`](docs/HU_miniproyectoDogApp_Pro2.
 | `minSdk` | `24` (Android 7.0) | `app/build.gradle.kts` |
 | App Version | `1.0` (`versionCode = 1`) | `app/build.gradle.kts` |
 | Data Binding | Habilitado (`dataBinding = true`) | `app/build.gradle.kts` |
-| KSP (Kotlin Symbol Processing) | `2.3.14` | `gradle/libs.versions.toml` (compilador de Room) |
+| KSP (Kotlin Symbol Processing) | `2.3.14` | `gradle/libs.versions.toml` (compilador de Dagger Hilt) |
 
-### Dependencias configuradas actualmente (`libs.versions.toml`, heredadas de la Entrega 1)
+### Dependencias configuradas actualmente (`libs.versions.toml`)
 
 | Librería | Versión | Uso / Estado en la Entrega 2 |
 |---|---|---|
@@ -149,7 +147,6 @@ Fuente: [`docs/HU_miniproyectoDogApp_Pro2.pdf`](docs/HU_miniproyectoDogApp_Pro2.
 | `com.google.android.material:material` | `1.14.0` | Material Design — se mantiene |
 | `androidx.activity:activity-ktx` | `1.13.0` | Edge-to-Edge y Activities en Kotlin — se mantiene |
 | `androidx.constraintlayout:constraintlayout` | `2.2.2` | Layouts responsivos — se mantiene |
-| `androidx.room:room-runtime` / `room-ktx` / `room-compiler` (KSP) | `2.8.5` | Base de datos local — **se elimina** (reemplazada por Firestore) |
 | `org.jetbrains.kotlinx:kotlinx-coroutines-android` | `1.11.0` | Corrutinas en el Repository — se mantiene |
 | `androidx.navigation:navigation-fragment-ktx` / `navigation-ui-ktx` | `2.10.2` | Navigation Component (`nav_graph.xml`) — se mantiene |
 | `androidx.lifecycle:lifecycle-viewmodel-ktx` / `lifecycle-livedata-ktx` | `2.11.1` | ViewModels y `LiveData` — se mantiene |
@@ -255,8 +252,7 @@ equipoSiete-2/
 │       ├── AndroidManifest.xml       # Manifiesto de la aplicación
 │       ├── java/com/example/dogapp/  # Código fuente Kotlin (arquitectura MVVM)
 │       │   ├── DogApp.kt             # Application con `@HiltAndroidApp`
-│       │   ├── data/                 # Room DAO y Database (se elimina al migrar a Firestore)
-│       │   ├── di/                   # Módulo de Hilt (`Module`: Retrofit, `ApiService`, `FirebaseAuth`, `FirebaseFirestore`, Room temporal)
+│       │   ├── di/                   # Módulo de Hilt (`Module`: Retrofit, `ApiService`, `FirebaseAuth`, `FirebaseFirestore`)
 │       │   ├── model/                # Modelos y entidades (`Appointment`, `BreedsResponse`, `DogImageResponse`)
 │       │   ├── repository/           # Repositorios de datos (`AppointmentRepository`, `AuthRepository`)
 │       │   ├── utils/                # Utilidades y constantes (`Constants`)

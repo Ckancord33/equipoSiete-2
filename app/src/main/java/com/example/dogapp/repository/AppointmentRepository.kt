@@ -1,7 +1,6 @@
 package com.example.dogapp.repository
 
 import android.util.Log
-import com.example.dogapp.data.AppointmentDao
 import com.example.dogapp.model.Appointment
 import com.example.dogapp.utils.Constants.COLLECTION_APPOINTMENTS
 import com.example.dogapp.webservice.ApiService
@@ -14,7 +13,6 @@ import kotlin.coroutines.resume
 import kotlin.coroutines.suspendCoroutine
 
 class AppointmentRepository @Inject constructor(
-    private val appointmentDao: AppointmentDao,
     private val firestore: FirebaseFirestore,
     private val apiService: ApiService
 ) {
@@ -47,9 +45,8 @@ class AppointmentRepository @Inject constructor(
     }
 
     suspend fun getListAppointment(): MutableList<Appointment> {
-        return withContext(Dispatchers.IO) {
-            appointmentDao.getListAppointment()
-        }
+        // TODO (HU 2.0): obtener la lista de citas desde Cloud Firestore.
+        return mutableListOf()
     }
 
     suspend fun getAppointmentById(id: Int): Appointment? {
