@@ -28,6 +28,7 @@ This document defines the official color tokens for **DogApp** in [`app/src/main
 | `action_edit_dark_blue` | `#FF1B263B` | Dark Navy Blue | Edit floating action button (`HU 4.0` bottom-right). |
 | `login_input_background` | `#FF1E2428` | Darker Slate | Fill of the `Email` and `Password` fields in `HU 1.0`, slightly darker than the login background. |
 | `login_input_stroke` | `#FF15191C` | Near Black | Unfocused border of the `Email` and `Password` fields in `HU 1.0` (focused border is `white`). |
+| `dog_placeholder_tan` | `#FFD4A373` | Warm Tan | Dog silhouette fill in `ic_dog_header_placeholder.xml` while Glide loads or falls back on image error. |
 
 ---
 

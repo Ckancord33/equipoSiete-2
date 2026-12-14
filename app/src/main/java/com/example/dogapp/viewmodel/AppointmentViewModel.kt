@@ -86,6 +86,7 @@ class AppointmentViewModel @Inject constructor(
                 _listBreeds.value = appointmentRepository.getBreeds()
                 _progresState.value = false
             } catch (e: Exception) {
+                Log.e("AppointmentViewModel", "Error al obtener las razas", e)
                 _progresState.value = false
             }
         }
