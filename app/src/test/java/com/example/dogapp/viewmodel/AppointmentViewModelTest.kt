@@ -96,6 +96,30 @@ class AppointmentViewModelTest {
     }
 
     @Test
+    fun `test método saveAppointment cuando lanza excepción`() = runBlocking {
+        // given
+        val appointment = Appointment(
+            petName = "Tommy",
+            breed = "pitbull",
+            ownerName = "Pedro",
+            phone = "3022222222",
+            symptom = "No come",
+            imageUrl = ""
+        )
+        `when`(appointmentRepository.getDogImageByBreed("pitbull"))
+            .thenThrow(RuntimeException("Network error"))
+
+        // when
+        viewModel.saveAppointment(appointment)
+
+        // then
+        verify(appointmentRepository).getDogImageByBreed("pitbull")
+        verify(appointmentRepository, never()).saveAppointment(appointment)
+        assertEquals(false, viewModel.saveAppointmentState.value)
+        assertFalse(viewModel.progresState.value ?: true)
+    }
+
+    @Test
     fun `test método clearSaveAppointmentState`() = runBlocking {
         // given
         val appointment = Appointment(
@@ -135,6 +159,20 @@ class AppointmentViewModelTest {
     }
 
     @Test
+    fun `test método getBreeds cuando lanza excepción`() = runBlocking {
+        // given
+        `when`(appointmentRepository.getBreeds()).thenThrow(RuntimeException("API error"))
+
+        // when
+        viewModel.getBreeds()
+
+        // then
+        verify(appointmentRepository).getBreeds()
+        assertNull(viewModel.listBreeds.value)
+        assertFalse(viewModel.progresState.value ?: true)
+    }
+
+    @Test
     fun `test método getListAppointment`() = runBlocking {
         // given
         val appointments = mutableListOf(
@@ -156,6 +194,22 @@ class AppointmentViewModelTest {
         // then
         verify(appointmentRepository).getListAppointment()
         assertEquals(appointments, viewModel.listAppointment.value)
+        assertFalse(viewModel.progresState.value ?: true)
+    }
+
+    @Test
+    fun `test método getListAppointment con lista vacía`() = runBlocking {
+        // given
+        val emptyList = mutableListOf<Appointment>()
+        `when`(appointmentRepository.getListAppointment()).thenReturn(emptyList)
+
+        // when
+        viewModel.getListAppointment()
+
+        // then
+        verify(appointmentRepository).getListAppointment()
+        assertEquals(emptyList, viewModel.listAppointment.value)
+        assertNull(viewModel.listAppointmentError.value)
         assertFalse(viewModel.progresState.value ?: true)
     }
 
@@ -211,6 +265,35 @@ class AppointmentViewModelTest {
     }
 
     @Test
+    fun `test método getAppointmentById cuando no existe`() = runBlocking {
+        // given
+        `when`(appointmentRepository.getAppointmentById(99)).thenReturn(null)
+
+        // when
+        viewModel.getAppointmentById(99)
+
+        // then
+        verify(appointmentRepository).getAppointmentById(99)
+        assertNull(viewModel.appointmentDetail.value)
+        assertFalse(viewModel.progresState.value ?: true)
+    }
+
+    @Test
+    fun `test método getAppointmentById cuando lanza excepción`() = runBlocking {
+        // given
+        `when`(appointmentRepository.getAppointmentById(1))
+            .thenThrow(RuntimeException("Firestore error"))
+
+        // when
+        viewModel.getAppointmentById(1)
+
+        // then
+        verify(appointmentRepository).getAppointmentById(1)
+        assertNull(viewModel.appointmentDetail.value)
+        assertFalse(viewModel.progresState.value ?: true)
+    }
+
+    @Test
     fun `test método deleteAppointment exitoso`() = runBlocking {
         // given
         val appointment = Appointment(
@@ -251,6 +334,30 @@ class AppointmentViewModelTest {
         viewModel.deleteAppointment(appointment)
 
         // then
+        assertEquals(false, viewModel.deleteAppointmentState.value)
+        assertFalse(viewModel.progresState.value ?: true)
+    }
+
+    @Test
+    fun `test método deleteAppointment cuando lanza excepción`() = runBlocking {
+        // given
+        val appointment = Appointment(
+            id = 1,
+            petName = "Cory",
+            breed = "pitbull",
+            ownerName = "Walter",
+            phone = "3045675518",
+            symptom = "Tiene garrapatas",
+            imageUrl = "https://images.dog.ceo/pitbull.jpg"
+        )
+        `when`(appointmentRepository.deleteAppointment(appointment))
+            .thenThrow(RuntimeException("Firestore error"))
+
+        // when
+        viewModel.deleteAppointment(appointment)
+
+        // then
+        verify(appointmentRepository).deleteAppointment(appointment)
         assertEquals(false, viewModel.deleteAppointmentState.value)
         assertFalse(viewModel.progresState.value ?: true)
     }
@@ -347,6 +454,82 @@ class AppointmentViewModelTest {
         viewModel.updateAppointment(appointment, breedChanged = false)
 
         // then
+        assertEquals(false, viewModel.updateAppointmentState.value)
+        assertFalse(viewModel.progresState.value ?: true)
+    }
+
+    @Test
+    fun `test método updateAppointment con imagen vacía consulta nueva imagen`() = runBlocking {
+        // given
+        val appointment = Appointment(
+            id = 1,
+            petName = "Cory",
+            breed = "beagle",
+            ownerName = "Walter",
+            phone = "3045675518",
+            symptom = "No come",
+            imageUrl = ""
+        )
+        val newImageUrl = "https://images.dog.ceo/beagle.jpg"
+        val updatedAppointment = appointment.copy(imageUrl = newImageUrl)
+        `when`(appointmentRepository.getDogImageByBreed("beagle")).thenReturn(newImageUrl)
+        `when`(appointmentRepository.updateAppointment(updatedAppointment)).thenReturn(true)
+
+        // when
+        viewModel.updateAppointment(appointment, breedChanged = false)
+
+        // then
+        verify(appointmentRepository).getDogImageByBreed("beagle")
+        verify(appointmentRepository).updateAppointment(updatedAppointment)
+        assertEquals(true, viewModel.updateAppointmentState.value)
+        assertFalse(viewModel.progresState.value ?: true)
+    }
+
+    @Test
+    fun `test método updateAppointment cambiando raza con imagen vacía conserva imagen anterior`() = runBlocking {
+        // given
+        val appointment = Appointment(
+            id = 1,
+            petName = "Cory",
+            breed = "akita",
+            ownerName = "Walter",
+            phone = "3045675518",
+            symptom = "No come",
+            imageUrl = "https://images.dog.ceo/old.jpg"
+        )
+        `when`(appointmentRepository.getDogImageByBreed("akita")).thenReturn("")
+        `when`(appointmentRepository.updateAppointment(appointment)).thenReturn(true)
+
+        // when
+        viewModel.updateAppointment(appointment, breedChanged = true)
+
+        // then
+        verify(appointmentRepository).getDogImageByBreed("akita")
+        verify(appointmentRepository).updateAppointment(appointment)
+        assertEquals(true, viewModel.updateAppointmentState.value)
+        assertFalse(viewModel.progresState.value ?: true)
+    }
+
+    @Test
+    fun `test método updateAppointment cuando lanza excepción`() = runBlocking {
+        // given
+        val appointment = Appointment(
+            id = 1,
+            petName = "Cory",
+            breed = "pitbull",
+            ownerName = "Walter",
+            phone = "3045675518",
+            symptom = "Tiene garrapatas",
+            imageUrl = "https://images.dog.ceo/pitbull.jpg"
+        )
+        `when`(appointmentRepository.updateAppointment(appointment))
+            .thenThrow(RuntimeException("Firestore error"))
+
+        // when
+        viewModel.updateAppointment(appointment, breedChanged = false)
+
+        // then
+        verify(appointmentRepository).updateAppointment(appointment)
         assertEquals(false, viewModel.updateAppointmentState.value)
         assertFalse(viewModel.progresState.value ?: true)
     }
